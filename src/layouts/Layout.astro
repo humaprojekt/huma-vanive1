@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import { SCRAPBOOK_DATA } from '../data/scrapbook';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = SCRAPBOOK_DATA.meta.pageTitle,
+  description = SCRAPBOOK_DATA.meta.description,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <!-- Editorial Google Fonts Pairing -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Mrs+Saint+Delafield&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="desk-surface selection:bg-[#F4E6A4] selection:text-[#1C1B19]">
+    <!-- Global SVG Filter Definitions (Realistic Torn-Paper Deckle Edge for future transparent PNG cutouts) -->
+    <svg class="sr-only" aria-hidden="true" width="0" height="0">
+      <defs>
+        <filter id="torn-paper-cutout" x="-15%" y="-15%" width="130%" height="130%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="8" result="expanded" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.045 0.045" numOctaves="4" seed="12" result="noise" />
+          <feDisplacementMap in="expanded" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" result="jagged-mask" />
+          <feFlood flood-color="#FBF9F4" result="paper-color" />
+          <feComposite in="paper-color" in2="jagged-mask" operator="in" result="torn-backing" />
+          <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#1C1914" flood-opacity="0.14" in="torn-backing" result="shadow-1" />
+          <feDropShadow dx="4" dy="9" stdDeviation="6" flood-color="#1C1914" flood-opacity="0.16" in="shadow-1" result="backing" />
+          <feMerge>
+            <feMergeNode in="backing" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
+
+    <slot />
+  </body>
+</html>
