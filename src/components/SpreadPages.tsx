@@ -240,12 +240,12 @@ export const Spread1RightFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) =>
 
       <div className="relative z-10 flex-1 mt-3">
         {/* Polaroid 1 (Top Left) */}
-        <div className="absolute top-1 left-1 w-[45%] max-w-[214px]">
+        <div className="absolute top-1 left-1 w-[45%] max-w-[214px] z-10 hover:z-40 focus-within:z-40">
           <PolaroidCard item={ch.polaroids[0]} onSelect={onSelectPolaroid} />
         </div>
 
         {/* Margin Note + Curved Arrow (Top Right) */}
-        <div className="absolute top-2 right-2 text-right max-w-[165px]">
+        <div className="absolute top-2 right-2 text-right max-w-[165px] pointer-events-none">
           <p className="font-[var(--font-script)] font-bold text-[16px] leading-tight text-[#2A2926] whitespace-pre-line">
             {ch.marginNotes.top}
           </p>
@@ -261,12 +261,12 @@ export const Spread1RightFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) =>
         </div>
 
         {/* Polaroid 2 (Center Right) */}
-        <div className="absolute top-[28%] right-2 w-[43%] max-w-[202px] z-10">
+        <div className="absolute top-[28%] right-2 w-[43%] max-w-[202px] z-20 hover:z-40 focus-within:z-40">
           <PolaroidCard item={ch.polaroids[1]} onSelect={onSelectPolaroid} />
         </div>
 
         {/* Polaroid 3 (Bottom Left) */}
-        <div className="absolute bottom-2 left-[10%] w-[42%] max-w-[196px] z-20">
+        <div className="absolute bottom-2 left-[10%] w-[42%] max-w-[196px] z-30 hover:z-40 focus-within:z-40">
           <PolaroidCard item={ch.polaroids[2]} onSelect={onSelectPolaroid} />
         </div>
 
@@ -349,26 +349,30 @@ export const Spread3LeftFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) => 
           <button
             type="button"
             onClick={() => onSelectPolaroid(ch.leftPhotos[0])}
-            className="absolute bottom-4 left-0 w-[48%] bg-white p-1.5 shadow-polaroid -rotate-[4deg] hover:-translate-y-1 transition-transform cursor-pointer"
+            className="group absolute bottom-4 left-0 w-[48%] -rotate-[4deg] z-10 hover:z-30 focus-within:z-30 cursor-pointer focus:outline-none"
           >
-            <img
-              src={ch.leftPhotos[0].src}
-              alt={ch.leftPhotos[0].caption}
-              className="w-full aspect-[4/5] object-cover"
-            />
+            <div className="bg-white p-1.5 shadow-polaroid shadow-polaroid-lift transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
+              <img
+                src={ch.leftPhotos[0].src}
+                alt={ch.leftPhotos[0].caption}
+                className="w-full aspect-[4/5] object-cover"
+              />
+            </div>
           </button>
           <button
             type="button"
             onClick={() => onSelectPolaroid(ch.leftPhotos[1])}
-            className="absolute bottom-1 right-1 w-[51%] bg-white p-1.5 shadow-polaroid rotate-[2.5deg] hover:-translate-y-1 transition-transform z-10 cursor-pointer"
+            className="group absolute bottom-1 right-1 w-[51%] rotate-[2.5deg] z-20 hover:z-30 focus-within:z-30 cursor-pointer focus:outline-none"
           >
-            <img
-              src={ch.leftPhotos[1].src}
-              alt={ch.leftPhotos[1].caption}
-              className="w-full aspect-[4/5] object-cover"
-            />
+            <div className="bg-white p-1.5 shadow-polaroid shadow-polaroid-lift transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
+              <img
+                src={ch.leftPhotos[1].src}
+                alt={ch.leftPhotos[1].caption}
+                className="w-full aspect-[4/5] object-cover"
+              />
+            </div>
           </button>
-          <div className="frosted-tape absolute bottom-6 left-4 w-[108px] h-[22px] rotate-[9deg] z-20 pointer-events-none" />
+          <div className="frosted-tape absolute bottom-6 left-4 w-[108px] h-[22px] rotate-[9deg] z-25 pointer-events-none" />
         </div>
       </div>
 

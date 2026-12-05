@@ -165,7 +165,7 @@ export const MemoryMapHalf: React.FC<MemoryMapHalfProps> = ({
           {sidePins.map((pin) => (
             <div
               key={pin.id}
-              className="absolute -translate-x-1/2 -translate-y-1/2 map-pin-item"
+              className="absolute -translate-x-1/2 -translate-y-1/2 map-pin-item z-10 hover:z-30 focus-within:z-30"
               style={{ left: `${pin.xPct}%`, top: `${pin.yPct}%` }}
             >
               <MapPinTile pin={pin} onClick={() => onSelectPin(pin)} />
@@ -179,22 +179,24 @@ export const MemoryMapHalf: React.FC<MemoryMapHalfProps> = ({
               key={pin.id}
               type="button"
               onClick={() => onSelectPin(pin)}
-              className="group bg-white rounded-[12px] p-2.5 shadow-sm border border-[#EAE6DC] text-left hover:-translate-y-1 hover:shadow-md transition-all cursor-pointer"
+              className="group block text-left focus:outline-none cursor-pointer"
             >
-              <div className="relative aspect-[4/3] rounded-[8px] overflow-hidden mb-2">
-                <img
-                  src={pin.src}
-                  alt={pin.label}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#1A82FF] text-white text-[10px] font-semibold">
-                  {pin.count}
-                </span>
+              <div className="bg-white rounded-[12px] p-2.5 shadow-sm border border-[#EAE6DC] transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-md">
+                <div className="relative aspect-[4/3] rounded-[8px] overflow-hidden mb-2">
+                  <img
+                    src={pin.src}
+                    alt={pin.label}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#1A82FF] text-white text-[10px] font-semibold">
+                    {pin.count}
+                  </span>
+                </div>
+                <p className="font-[var(--font-script)] font-bold text-[15px] text-[#1C1B19] leading-tight">
+                  {pin.label}
+                </p>
+                <p className="font-mono text-[9px] text-[#8E8B83] mt-0.5">{pin.date}</p>
               </div>
-              <p className="font-[var(--font-script)] font-bold text-[15px] text-[#1C1B19] leading-tight">
-                {pin.label}
-              </p>
-              <p className="font-mono text-[9px] text-[#8E8B83] mt-0.5">{pin.date}</p>
             </button>
           ))}
         </div>

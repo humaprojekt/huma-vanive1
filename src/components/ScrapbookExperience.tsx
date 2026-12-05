@@ -62,10 +62,14 @@ export const ScrapbookExperience: React.FC = () => {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pinnedStageRef = useRef<HTMLDivElement | null>(null);
   const binderWrapRef = useRef<HTMLDivElement | null>(null);
+  const baseRightRef = useRef<HTMLDivElement | null>(null);
   const leafRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
   const mainTriggerRef = useRef<ScrollTrigger | null>(null);
   const lastFlippedCountRef = useRef<number>(0);
+  const lastSpineVisibleRef = useRef<boolean>(false);
+  const lastChapterRef = useRef<number>(0);
+  const lastLabelRef = useRef<string>(CHAPTER_LABELS[0]);
 
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [sectionLabel, setSectionLabel] = useState(CHAPTER_LABELS[0]);
@@ -196,30 +200,81 @@ export const ScrapbookExperience: React.FC = () => {
 
         const updateLeafStacking = (angles: number[]) => {
           let flippedCount = 0;
+          let topLeftIdx = -1;
+          let topRightIdx = N;
+          let anyActivelyTurning = false;
+
+          angles.forEach((deg, i) => {
+            if (deg <= -90) {
+              flippedCount++;
+              topLeftIdx = i; // Highest flipped index sits on top of left pile
+            } else if (topRightIdx === N) {
+              topRightIdx = i; // Lowest unflipped index sits on top of right pile
+            }
+            if (deg < -10 && deg > -170) {
+              anyActivelyTurning = true;
+            }
+          });
+
           angles.forEach((deg, i) => {
             const leaf = leaves[i];
             if (!leaf) return;
             const pastHalf = deg <= -90;
-            if (pastHalf) flippedCount++;
-            const isActivelyTurning = deg < -12 && deg > -168;
+            const isActivelyTurning = deg < -10 && deg > -170;
             const baseZ = pastHalf ? i + 1 : N - i;
             leaf.style.zIndex = String(isActivelyTurning ? baseZ + 20 : baseZ);
+
+            // Micro 3D Z-separation eliminates Chrome/Safari preserve-3d hit-test Z-fighting
+            const zDepth = (isActivelyTurning ? baseZ + 12 : baseZ) * 0.6;
+            gsap.set(leaf, { z: zDepth });
+
+            // Strict pointer-events isolation: ONLY top visible left back face & top visible right front face accept hits
+            const frontFace = leaf.querySelector<HTMLElement>('.page-face--front');
+            const backFace = leaf.querySelector<HTMLElement>('.page-face--back');
+            if (frontFace) {
+              frontFace.style.pointerEvents =
+                !anyActivelyTurning && i === topRightIdx ? 'auto' : 'none';
+            }
+            if (backFace) {
+              backFace.style.pointerEvents =
+                !anyActivelyTurning && i === topLeftIdx ? 'auto' : 'none';
+            }
           });
 
-          // Trigger tactile Web Audio paper rustle when crossing any page's 90° midpoint!
+          // Static base right page (Spread 04 Right Meta-UI) only receives hits when all 5 leaves are turned
+          if (baseRightRef.current) {
+            const baseActive = !anyActivelyTurning && topRightIdx === N;
+            baseRightRef.current.style.pointerEvents = baseActive ? 'auto' : 'none';
+            baseRightRef.current.style.zIndex = baseActive ? '10' : '0';
+          }
+
+          // Trigger tactile Web Audio paper rustle when crossing any page's 90° midpoint
           if (flippedCount !== lastFlippedCountRef.current) {
             const isReverse = flippedCount < lastFlippedCountRef.current;
             soundEngine.playPageFlip(isReverse);
             lastFlippedCountRef.current = flippedCount;
           }
 
-          setSpineVisible(angles[0] < -45);
-          if (flippedCount === 0) {
-            setActiveChapter(0);
-            setSectionLabel(CHAPTER_LABELS[0]);
-          } else {
-            setActiveChapter(Math.max(0, flippedCount - 1));
-            setSectionLabel(CHAPTER_LABELS[Math.min(5, flippedCount)]);
+          // Guard React state updates with refs to avoid redundant re-renders during scroll inertia
+          const nextSpine = angles[0] < -45;
+          if (nextSpine !== lastSpineVisibleRef.current) {
+            lastSpineVisibleRef.current = nextSpine;
+            setSpineVisible(nextSpine);
+          }
+
+          const nextChapter = flippedCount === 0 ? 0 : Math.max(0, flippedCount - 1);
+          if (nextChapter !== lastChapterRef.current) {
+            lastChapterRef.current = nextChapter;
+            setActiveChapter(nextChapter);
+          }
+
+          const nextLabel =
+            flippedCount === 0
+              ? CHAPTER_LABELS[0]
+              : CHAPTER_LABELS[Math.min(5, flippedCount)];
+          if (nextLabel !== lastLabelRef.current) {
+            lastLabelRef.current = nextLabel;
+            setSectionLabel(nextLabel);
           }
         };
 
@@ -449,7 +504,7 @@ export const ScrapbookExperience: React.FC = () => {
             </div>
 
             {/* Static Right Base Page (Revealed when Leaf 4 finishes turning: Spread 04 Right Meta-UI) */}
-            <div className="absolute top-0 left-1/2 w-1/2 h-full z-0">
+            <div ref={baseRightRef} className="absolute top-0 left-1/2 w-1/2 h-full z-0 pointer-events-none">
               <Spread4RightFace
                 onSelectFile={handleSelectFile}
                 onSelectFolder={handleSelectFolder}
@@ -459,7 +514,7 @@ export const ScrapbookExperience: React.FC = () => {
             {/* 5 Turnable Double-Sided 3D Leaves */}
             {/* LEAF 0: Front Cover / Inside Cover Pocket */}
             <div ref={(el) => { leafRefs.current[0] = el; }} className="page-leaf">
-              <div className="page-face shadow-binder rounded-r-[14px]">
+              <div className="page-face page-face--front shadow-binder rounded-r-[14px]">
                 <CoverFrontFace />
               </div>
               <div className="page-face page-face--back">
@@ -469,7 +524,7 @@ export const ScrapbookExperience: React.FC = () => {
 
             {/* LEAF 1: Prologue Right / Spread 01 Left */}
             <div ref={(el) => { leafRefs.current[1] = el; }} className="page-leaf">
-              <div className="page-face">
+              <div className="page-face page-face--front">
                 <PrologueRightFace />
               </div>
               <div className="page-face page-face--back">
@@ -479,7 +534,7 @@ export const ScrapbookExperience: React.FC = () => {
 
             {/* LEAF 2: Spread 01 Right / Spread 02 Left (Memory Map) */}
             <div ref={(el) => { leafRefs.current[2] = el; }} className="page-leaf">
-              <div className="page-face">
+              <div className="page-face page-face--front">
                 <Spread1RightFace onSelectPolaroid={handleSelectPolaroid} />
               </div>
               <div className="page-face page-face--back">
@@ -489,7 +544,7 @@ export const ScrapbookExperience: React.FC = () => {
 
             {/* LEAF 3: Spread 02 Right (Memory Map) / Spread 03 Left (Everyday Rituals) */}
             <div ref={(el) => { leafRefs.current[3] = el; }} className="page-leaf">
-              <div className="page-face">
+              <div className="page-face page-face--front">
                 <Spread2RightFace {...spreadCbs} />
               </div>
               <div className="page-face page-face--back">
@@ -499,7 +554,7 @@ export const ScrapbookExperience: React.FC = () => {
 
             {/* LEAF 4: Spread 03 Right / Spread 04 Left (Warm Kraft + Bali Map) */}
             <div ref={(el) => { leafRefs.current[4] = el; }} className="page-leaf">
-              <div className="page-face">
+              <div className="page-face page-face--front">
                 <Spread3RightFace />
               </div>
               <div className="page-face page-face--back">

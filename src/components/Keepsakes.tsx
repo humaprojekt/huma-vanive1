@@ -258,7 +258,7 @@ export const SilverPaperclip: React.FC<{ className?: string }> = ({ className = 
   </svg>
 );
 
-/** Interactive Polaroid Card with optional translucent masking tape & hover lift */
+/** Interactive Polaroid Card with stationary hitbox + smooth inner visual lift */
 export const PolaroidCard: React.FC<{
   item: PolaroidItem;
   onSelect?: (item: PolaroidItem) => void;
@@ -270,31 +270,35 @@ export const PolaroidCard: React.FC<{
     type="button"
     onClick={() => onSelect?.(item)}
     style={{ transform: `rotate(${item.rotation}deg)` }}
-    className={`group relative text-left bg-[#FDFCFA] rounded-[3px] shadow-polaroid shadow-polaroid-lift transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03] hover:z-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A39] cursor-pointer ${
-      compact ? 'p-1.5 pb-6' : 'p-2 pb-8'
-    } ${className}`}
+    className={`group relative block w-full text-left focus:outline-none cursor-pointer hover:z-40 focus-visible:z-40 ${className}`}
     aria-label={`Buka foto ${item.caption}`}
   >
-    {showTape && (
-      <div
-        className="washi-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-[58px] h-[16px] pointer-events-none"
-        style={{ transform: `translateX(-50%) rotate(${item.tapeRotation ?? 12}deg)` }}
-      />
-    )}
-    <div className="w-full aspect-square overflow-hidden bg-[#E7E3D9] rounded-[1.5px]">
-      <img
-        src={item.src}
-        alt={item.caption}
-        loading="lazy"
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-      />
-    </div>
-    <p
-      className={`font-[var(--font-script)] text-[#2A2926] leading-tight truncate mt-1.5 px-0.5 ${
-        compact ? 'text-[13px]' : 'text-[15px]'
+    <div
+      className={`relative bg-[#FDFCFA] rounded-[3px] shadow-polaroid shadow-polaroid-lift transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:ring-2 group-focus-visible:ring-[#B84A39] ${
+        compact ? 'p-1.5 pb-6' : 'p-2 pb-8'
       }`}
     >
-      {item.caption}
-    </p>
+      {showTape && (
+        <div
+          className="washi-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-[58px] h-[16px] pointer-events-none"
+          style={{ transform: `translateX(-50%) rotate(${item.tapeRotation ?? 12}deg)` }}
+        />
+      )}
+      <div className="w-full aspect-square overflow-hidden bg-[#E7E3D9] rounded-[1.5px]">
+        <img
+          src={item.src}
+          alt={item.caption}
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+        />
+      </div>
+      <p
+        className={`font-[var(--font-script)] text-[#2A2926] leading-tight truncate mt-1.5 px-0.5 ${
+          compact ? 'text-[13px]' : 'text-[15px]'
+        }`}
+      >
+        {item.caption}
+      </p>
+    </div>
   </button>
 );
