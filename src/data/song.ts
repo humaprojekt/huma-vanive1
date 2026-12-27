@@ -52,7 +52,7 @@ export const SONG_DATA: SongConfig = {
   title: 'Best Part',
   artist: 'Daniel Caesar feat. H.E.R.',
   albumSide: 'SIDE A',
-  coverArt: cldPhoto('couple/warung-sunlight', 800),
+  coverArt: cldPhoto('couple/fruit-golden-selfie', 800),
   audioUrl: cldAudio('daniel-caesar-best-part'),
   startTimeSec: 39,
   durationSec: 211,

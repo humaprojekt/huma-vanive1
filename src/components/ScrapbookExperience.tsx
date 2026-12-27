@@ -638,8 +638,8 @@ export const ScrapbookExperience: React.FC = () => {
           >
             <div className="paper-cotton p-2 pb-5 rounded-[2px] shadow-papercraft w-[142px] border border-[#DDD5C5]">
               <img
-                src={cldThumb('animals/bobo-closeup', 480)}
-                alt="Bobo si kucing oren"
+                src={cldThumb('animals/fluffy-dog-nap', 480)}
+                alt="Anjing kesayangan tidur pulas"
                 className="w-full aspect-square object-cover"
               />
             </div>
@@ -656,8 +656,8 @@ export const ScrapbookExperience: React.FC = () => {
           >
             <div className="paper-cotton p-2 pb-5 rounded-[2px] shadow-papercraft w-[146px] border border-[#DDD5C5]">
               <img
-                src={cldThumb('flowers/ade-lily-bouquet', 480)}
-                alt="Ade dan buket bunga"
+                src={cldThumb('couple/ade-night-lights', 480)}
+                alt="Ade di bawah lampu malam"
                 className="w-full aspect-square object-cover"
               />
             </div>

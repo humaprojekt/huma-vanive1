@@ -313,7 +313,7 @@ export const MemoryFilmRollSection: React.FC<MemoryFilmRollSectionProps> = ({
                 </button>
               ) : (
                 <div className="w-full h-full flex items-center justify-start pl-8 font-mono text-[10px] tracking-[0.22em] text-[#6B5B48]">
-                  END · 06A →
+                  END · {frames[frames.length - 1]?.frameCode} →
                 </div>
               )}
             </div>

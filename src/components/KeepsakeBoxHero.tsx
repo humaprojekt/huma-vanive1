@@ -187,7 +187,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
                 {/* Underlying fanned matte vintage print peeking underneath */}
                 <div className="pointer-events-none absolute top-2 right-4 w-[112px] h-[84px] paper-cotton p-1.5 rotate-[7deg] shadow-papercraft rounded-[1.5px]">
                   <img
-                    src={cldThumb('couple/all-white-couple', 480)}
+                    src={cldThumb('couple/sembahyang-putih', 480)}
                     alt=""
                     className="w-full h-full object-cover sepia-[0.14] contrast-[0.96]"
                   />
