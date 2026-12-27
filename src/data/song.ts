@@ -32,7 +32,7 @@ export const SONG_DATA: SongConfig = {
   audioUrl: null,
   durationSec: 64,
   lyricsEyebrow: 'LIRIK BERJALAN · PLAYLIST KITA',
-  scrollHint: 'scroll pelan ke bawah buat nonton gulungan film 35mm kita ↓',
+  scrollHint: 'lanjut ke rol film ↓',
   lyrics: [
     { time: 0, text: 'Dari ruang OSIS yang dulu sempat kelewat,' },
     { time: 6, text: 'nggak nyangka kita bisa ketemu lagi kayak gini.' },

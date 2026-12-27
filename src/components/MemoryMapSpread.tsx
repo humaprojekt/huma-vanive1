@@ -52,7 +52,7 @@ const MapPinTile: React.FC<{ pin: MemoryPin; onClick: () => void; compact?: bool
       <span className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 w-3 h-3 bg-white rotate-45 rounded-[1px] shadow-sm -z-10" />
     </div>
 
-    <span className="mt-2 font-[var(--font-script)] font-bold text-[13px] text-[#5F5D57] bg-[#FCFBF7]/85 px-1.5 rounded">
+    <span className="mt-2 font-script font-bold text-[13px] text-[#5F5D57] bg-[#FCFBF7]/85 px-1.5 rounded">
       {pin.label}
     </span>
   </button>
@@ -192,7 +192,7 @@ export const MemoryMapHalf: React.FC<MemoryMapHalfProps> = ({
                     {pin.count}
                   </span>
                 </div>
-                <p className="font-[var(--font-script)] font-bold text-[15px] text-[#1C1B19] leading-tight">
+                <p className="font-script font-bold text-[15px] text-[#1C1B19] leading-tight">
                   {pin.label}
                 </p>
                 <p className="font-mono text-[9px] text-[#8E8B83] mt-0.5">{pin.date}</p>
@@ -202,14 +202,11 @@ export const MemoryMapHalf: React.FC<MemoryMapHalfProps> = ({
         </div>
       )}
 
-      {/* Bottom Legend Card on Left Page */}
+      {/* Subtle borderless hint on Left Page */}
       {side === 'left' && (
-        <div className="relative z-10 mt-auto max-w-[260px] rounded-[8px] bg-[#F9F9F5]/92 border border-[#E5E2D9] px-3.5 py-2.5 shadow-sm">
-          <p className="font-mono text-[9.5px] font-medium text-[#1A82FF] tracking-wide">
-            {MEMORY_MAP_DATA.totalLabel}
-          </p>
-          <p className="text-[11px] text-[#5F5D57] mt-0.5">{MEMORY_MAP_DATA.hintLabel}</p>
-        </div>
+        <p className="relative z-10 mt-auto font-mono text-[9.5px] tracking-[0.12em] text-[#8E8B83]">
+          {MEMORY_MAP_DATA.hintLabel}
+        </p>
       )}
     </div>
   );

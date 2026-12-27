@@ -19,7 +19,6 @@ import { cldThumb } from '../lib/cloudinary';
 
 import { TopBar } from './TopBar';
 import { KeepsakeBoxHero } from './KeepsakeBoxHero';
-import { MilestonesBridge } from './MilestonesBridge';
 import { BinderChromeOverlay } from './BinderChrome';
 import { BaliDeskMapProp } from './Keepsakes';
 import {
@@ -121,9 +120,9 @@ export const ScrapbookExperience: React.FC = () => {
     setSectionLabel('KOTAK TERBUKA · PILIH KENANGAN');
   }, [boxOpened]);
 
-  /** Smoothly transition from inside the Keepsake Box down to the Milestones + 3D Scrapbook */
+  /** Smoothly transition from inside the Keepsake Box down to the 3D Scrapbook */
   const handleEnterBook = useCallback(() => {
-    const targetEl = document.getElementById('section-milestones');
+    const targetEl = pinnedStageRef.current;
     if (!targetEl) return;
     if (lenisRef.current) {
       lenisRef.current.scrollTo(targetEl, { duration: 1.5 });
@@ -287,25 +286,6 @@ export const ScrapbookExperience: React.FC = () => {
       const mm = gsap.matchMedia();
 
       mm.add('(min-width: 1024px)', () => {
-        // Milestones reveal
-        gsap.fromTo(
-          '.milestone-card',
-          { y: 36, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: '#section-milestones',
-              start: 'top 76%',
-              toggleActions: 'play none none reverse',
-              onEnter: () => setSectionLabel('SEJAUH INI BERSAMA'),
-              onEnterBack: () => setSectionLabel('SEJAUH INI BERSAMA'),
-            },
-          }
-        );
-
         const stage = pinnedStageRef.current;
         const binderWrap = binderWrapRef.current;
         if (!stage || !binderWrap) return;
@@ -510,10 +490,10 @@ export const ScrapbookExperience: React.FC = () => {
           <p className="font-mono text-[10px] tracking-[0.2em] text-[#D4B67F] uppercase">
             DESKTOP EXPERIENCE
           </p>
-          <h1 className="font-[var(--font-display)] text-[24px] mt-2 leading-snug">
+          <h1 className="font-display text-[24px] mt-2 leading-snug">
             Buka Kotak Kenangan Ini di Layar Desktop
           </h1>
-          <p className="font-[var(--font-serif)] text-[14.5px] leading-relaxed text-[#D8CBB4] mt-3">
+          <p className="font-serif text-[14.5px] leading-relaxed text-[#D8CBB4] mt-3">
             Halaman ini dirangkai khusus dengan animasi kotak kayu 3D, lembaran binder interaktif, dan surat perasaan layar penuh untuk dinikmati di laptop atau komputer.
           </p>
         </div>
@@ -561,70 +541,56 @@ export const ScrapbookExperience: React.FC = () => {
           loopCount={loopCount}
           onOpenBox={handleOpenBox}
           onEnterBook={handleEnterBook}
-          onJumpToLetter={handleJumpToLetter}
+        />
+
+        {/* Seamless Walnut-Desk to Linen-Desk Visual Transition */}
+        <div
+          aria-hidden="true"
+          className="w-full h-24"
+          style={{
+            background:
+              'linear-gradient(180deg, #1C140E 0%, #4A3D31 32%, #ADA699 72%, #DDDAD2 100%)',
+          }}
         />
 
         {/* ===================================================================
-            ACT 1A — "HOW FAR WE'VE BEEN" MILESTONE RIBBON
-            =================================================================== */}
-        <MilestonesBridge />
-
-        {/* ===================================================================
-            ACT 1B — SEAMLESS PINNED 3D SCRAPBOOK STAGE (Cover -> Spreads 01-04)
+            ACT 1 — SEAMLESS PINNED 3D SCRAPBOOK STAGE (Cover -> Spreads 01-04)
             =================================================================== */}
         <section
+          id="section-scrapbook"
           ref={pinnedStageRef}
           className="relative h-screen w-full flex items-center justify-center overflow-hidden"
           aria-label="Buku Kenangan Interaktif 3D"
         >
-          {/* Surrounding Papercraft Desk Keepsakes with Subtle Parallax (No vector props) */}
+          {/* Surrounding Papercraft Desk Keepsakes with Subtle Parallax (Clean, caption-free prints) */}
           <div
             data-parallax-depth="16"
-            className="hero-desk-prop-left absolute top-[15%] left-[6%] z-10 -rotate-[8deg] pointer-events-none"
+            className="hero-desk-prop-left absolute top-[16%] left-[6%] z-10 -rotate-[8deg] pointer-events-none"
           >
-            <div className="paper-cotton p-2 pb-7 rounded-[2px] shadow-papercraft w-[142px] border border-[#DDD5C5]">
+            <div className="paper-cotton p-2 pb-5 rounded-[2px] shadow-papercraft w-[142px] border border-[#DDD5C5]">
               <img
                 src={cldThumb('animals/bobo-closeup', 480)}
                 alt="Bobo si kucing oren"
                 className="w-full aspect-square object-cover"
               />
-              <p className="font-[var(--font-script)] text-[13px] text-[#4E4A42] mt-1.5">
-                bobo · berandalan gang
-              </p>
             </div>
           </div>
           <div
             data-parallax-depth="22"
-            className="hero-desk-prop-left absolute bottom-[14%] left-[6%] z-10 -rotate-[7deg]"
+            className="hero-desk-prop-left absolute bottom-[15%] left-[6%] z-10 -rotate-[7deg]"
           >
             <BaliDeskMapProp />
           </div>
           <div
             data-parallax-depth="18"
-            className="hero-desk-prop-right absolute top-[16%] right-[6%] z-10 rotate-[7deg] pointer-events-none"
+            className="hero-desk-prop-right absolute top-[18%] right-[6%] z-10 rotate-[7deg] pointer-events-none"
           >
-            <div className="paper-cotton p-2 pb-7 rounded-[2px] shadow-papercraft w-[146px] border border-[#DDD5C5]">
+            <div className="paper-cotton p-2 pb-5 rounded-[2px] shadow-papercraft w-[146px] border border-[#DDD5C5]">
               <img
                 src={cldThumb('flowers/ade-lily-bouquet', 480)}
                 alt="Ade dan buket bunga"
                 className="w-full aspect-square object-cover"
               />
-              <p className="font-[var(--font-script)] text-[13px] text-[#4E4A42] mt-1.5">
-                ade & bunga kesukaannya
-              </p>
-            </div>
-          </div>
-          <div
-            data-parallax-depth="14"
-            className="hero-desk-prop-right absolute bottom-[16%] right-[6%] z-10 -rotate-[4deg] pointer-events-none"
-          >
-            <div className="paper-cotton px-4 py-3 rounded-[2px] shadow-papercraft border border-[#DDD5C5] w-[178px]">
-              <p className="font-mono text-[8px] tracking-[0.16em] text-[#9E4936]">
-                NOTE · VOL. 01
-              </p>
-              <p className="font-[var(--font-script)] text-[16px] leading-snug text-[#3B3833] mt-1">
-                “biar kapan pun kangen, tinggal buka lagi halaman ini.”
-              </p>
             </div>
           </div>
 
@@ -715,7 +681,7 @@ export const ScrapbookExperience: React.FC = () => {
           </div>
 
           {/* Handwritten Scroll Cue */}
-          <p className="hero-scroll-cue absolute bottom-7 inset-x-0 text-center font-[var(--font-serif)] italic text-[15px] text-[#4E4C47] pointer-events-none">
+          <p className="hero-scroll-cue absolute bottom-7 inset-x-0 text-center font-serif italic text-[15px] text-[#4E4C47] pointer-events-none">
             {SCRAPBOOK_DATA.hero.scrollCue}
           </p>
         </section>
@@ -777,7 +743,7 @@ export const ScrapbookExperience: React.FC = () => {
               <InfinityIcon className="w-7 h-7 text-[#F2DAA5]" />
             </div>
           </div>
-          <p className="mt-6 font-[var(--font-display)] italic text-[24px] text-[#FAF3E3]">
+          <p className="mt-6 font-display italic text-[24px] text-[#FAF3E3]">
             {KEEPSAKE_DATA.timeLoop.rewindingLabel}
           </p>
           <p className="mt-2 font-mono text-[10px] tracking-[0.24em] text-[#D4B67F]/80 uppercase">

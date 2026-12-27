@@ -61,10 +61,10 @@ export const SCRAPBOOK_DATA = {
     pocketStamp: 'DISIMPAN RAPI · PENUH KENANGAN',
     eyebrow: 'PROLOG',
     headline: 'Telat sadar pas jaman SMK, untung akhirnya ketemu lagi.',
-    body: 'Dulu cuma ketua OSIS sama sekretaris di SMK yang sama, terus 4 tahun kuliah nggak ada kabar sama sekali. Nggak nyangka gara-gara salah paham baju wisuda dan traktiran kopi, kita bisa sejauh ini.',
+    body: 'Potongan cerita kecil dari ruang OSIS sampai hari-hari yang kita jalanin bareng sekarang.',
     cutoutPhoto: cldPhoto('couple/motor-ngejob'),
-    partnerLeftNote: 'selalu excited bonceng kamu',
-    partnerRightNote: 'fotografer andalanku',
+    partnerLeftNote: 'bonceng kamu',
+    partnerRightNote: 'fotograferku',
     turnHint: 'balik halaman →',
   },
 
@@ -74,8 +74,8 @@ export const SCRAPBOOK_DATA = {
     eyebrow: 'BAB 01 · AWAL CERITA · SMK → 30 NOV 2025',
     headline: 'Dari ruang OSIS, salah kostum wisuda, sampe hutang kopi.',
     paragraphs: [
-      'Kita satu SMK. Aku ketua OSIS dan kamu sekretarisnya, tapi aku telat banget sadar kalo waktu itu udah suka sama kamu. Selama 4 tahun kuliah kita cuma pernah ketemu sekali di Ayam Taliwang Jl. Hayam Wuruk. Itu pun cuma say hi, selfie, terus udah, nggak chatan dan nggak tau kabar masing-masing.',
-      'Eh pas aku wisuda, kamu ngajakin photoshoot. Lucunya kamu udah expect aku bawa toga sama jubah, sementara aku malah datang dandan casual. Salah paham yang manis banget. Abis itu mulai chatan lagi karena aku pengen balas hutang udah difotoin dan ditraktir kopi, terus lanjut 3 sampai 5 bulan serius berjuang buat jadian sama kamu di 30 November 2025.',
+      'Kita satu SMK, ketua OSIS dan sekretaris, tapi aku telat sadar kalo udah suka kamu. Selama 4 tahun kuliah kita cuma ketemu sekali di Ayam Taliwang Jl. Hayam Wuruk, say hi, selfie, terus udah.',
+      'Pas aku wisuda, kamu ngajak photoshoot dan expect aku bawa toga, eh aku malah datang pake baju casual. Dari balas hutang kopi itu, lanjut 3 sampai 5 bulan berjuang sampe jadian di 30 November 2025.',
     ],
     tornQuote: '“niatnya photoshoot wisuda, eh aku malah datang pake baju casual tanpa toga.”',
     tornSource: 'salah paham paling manis',
@@ -89,7 +89,7 @@ export const SCRAPBOOK_DATA = {
       rotation: 3.5,
       tapeRotation: -12,
     } as PolaroidItem,
-    rightEyebrow: 'POTRET AWAL CERITA · KLIK FOTO BUAT BACA CATATAN DI BELAKANGNYA',
+    rightEyebrow: 'POTRET BAB 01 · KLIK FOTO',
     polaroids: [
       {
         id: 'ch1-p1',
@@ -136,10 +136,9 @@ export const SCRAPBOOK_DATA = {
       'Dia fotografer, aku programmer. Isi kepala kita beda total. Satunya pake rasa, satunya pake logika.',
     stickyTitle: 'Dua Isi Kepala:',
     stickyItems: [
-      'Ade: pake rasa, lensa & suka bunga',
-      'Tuadi: pake logika',
-      'pose wajib lorong 06A',
-      'tetep berhasil bertumbuh',
+      'Ade: rasa & bunga',
+      'Tuadi: logika',
+      'Lorong 06A',
     ],
     leftPhotos: [
       {
@@ -161,24 +160,21 @@ export const SCRAPBOOK_DATA = {
         rotation: 2.5,
       },
     ] as PolaroidItem[],
-    clippedHeader: 'BAB 03  |  RASA × LOGIKA & MISI MAKAN',
-    clippedSubtitle: '> catatan soal kita:',
+    clippedHeader: 'BAB 03  |  RASA × LOGIKA',
+    clippedSubtitle: '> catatan kecil:',
     clippedItems: [
       'nemenin Ade motret di alam, nemenin Tuadi di acara tech',
-      'pose wajib dorong troli di lorong 06A Indogrosir',
-      'ingetin Ade makan mulu (susah makan tapi doyan icip-icip)',
+      'ingetin Ade makan mulu (doyan icip-icip)',
       'pokcoy rebus, durian, iga bakar, pantang ditolak',
     ],
     pullQuote: '“Satunya pake rasa, satunya pake logika. Beda banget, tapi kita berhasil bersama, saling sayang, dan tumbuh bareng.”',
-    body: 'Kerjaan sama karir kita emang nggak ada nyambungnya sama sekali. Tapi justru karena beda, kita jadi saling ngisi. Aku belajar ngelihat hal-hal kecil pake rasa dari kamu, dan kamu sabar banget ngadepin kepalaku yang isinya kode melulu.',
-    closingHandwriting: 'beda dunia tapi tetep cocok',
   },
 
   chapter4: {
     tabLabel: '04',
     navTitle: 'BAB 04 · ARSIP & ANTAR NGEJOB',
     eyebrow: 'BAB 04 · ANTAR NGEJOB & ARSIP',
-    cutoutNote: 'selalu excited bonceng Ade ngejob!!',
+    cutoutNote: 'bonceng Ade ngejob',
     cutoutPhoto: cldPhoto('couple/motor-ngejob'),
     baliMap: {
       title: 'PETA PULAU BALI',

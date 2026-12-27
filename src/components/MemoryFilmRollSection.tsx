@@ -137,7 +137,7 @@ export const MemoryFilmRollSection: React.FC<MemoryFilmRollSectionProps> = ({
           <Film className="w-3.5 h-3.5" />
           <span>{filmRoll.eyebrow}</span>
         </div>
-        <h2 className="font-[var(--font-display)] italic text-[32px] xl:text-[36px] text-[#F6EFE2] mt-2 leading-tight">
+        <h2 className="font-display italic text-[32px] xl:text-[36px] text-[#F6EFE2] mt-2 leading-tight">
           {filmRoll.title}
         </h2>
       </div>
@@ -232,24 +232,11 @@ export const MemoryFilmRollSection: React.FC<MemoryFilmRollSectionProps> = ({
                     }}
                   />
 
-                  {/* Top-Left Frame Metadata & Top-Right REC/PLAY indicator */}
-                  <div className="pointer-events-none absolute top-4 inset-x-5 flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded bg-black/45 backdrop-blur-sm font-mono text-[9.5px] tracking-[0.18em] text-[#F2E5CF]">
-                      FRAME {currentFrame.frameCode} · {currentFrame.location}
-                    </span>
+                  {/* Minimal Analog Camera Date Stamp Only (Photo/Video stays 100% unobstructed) */}
+                  <div className="pointer-events-none absolute top-4 right-5">
                     <span className="font-mono text-[11px] tracking-[0.14em] text-[#F09A48] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
                       {currentFrame.dateStamp}
                     </span>
-                  </div>
-
-                  {/* Cinema Subtitle Bar */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/82 via-black/45 to-transparent px-8 pt-14 pb-6 text-center">
-                    <p
-                      key={`sub-${currentFrame.id}`}
-                      className="font-[var(--font-serif)] italic text-[20px] xl:text-[22px] text-[#FBF6EC] leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] animate-fadeIn"
-                    >
-                      “{currentFrame.subtitle}”
-                    </p>
                   </div>
 
                   {/* Thin Progress Hairline at very bottom of gate */}
@@ -273,10 +260,10 @@ export const MemoryFilmRollSection: React.FC<MemoryFilmRollSectionProps> = ({
                   <p className="font-mono text-[10px] tracking-[0.28em] text-[#D8AF72] uppercase">
                     ROLL 01 COMPLETE
                   </p>
-                  <h3 className="font-[var(--font-display)] italic text-[38px] text-[#FAF3E3] mt-3">
+                  <h3 className="font-display italic text-[38px] text-[#FAF3E3] mt-3">
                     {filmRoll.endTitle}
                   </h3>
-                  <p className="font-[var(--font-serif)] italic text-[17px] text-[#D8CBB4] mt-2 max-w-[440px]">
+                  <p className="font-serif italic text-[17px] text-[#D8CBB4] mt-2 max-w-[440px]">
                     {filmRoll.endSubtitle}
                   </p>
 
@@ -352,8 +339,20 @@ export const MemoryFilmRollSection: React.FC<MemoryFilmRollSectionProps> = ({
         </div>
       </div>
 
+      {/* Quiet 1-line subtitle neatly BELOW the film strip (never covering the photo/video) */}
+      <div className="relative z-10 mt-6 min-h-[28px] px-6 text-center">
+        {!hasFinished && (
+          <p
+            key={`sub-${currentFrame.id}`}
+            className="font-serif italic text-[18px] xl:text-[19px] text-[#EFE6D6] leading-snug animate-fadeIn"
+          >
+            “{currentFrame.subtitle}”
+          </p>
+        )}
+      </div>
+
       {/* Film Transport Controls + Direct Transition to Letter */}
-      <div className="relative z-10 mt-8 flex items-center gap-6 px-6">
+      <div className="relative z-10 mt-5 flex items-center gap-6 px-6">
         <button
           type="button"
           onClick={() => {
@@ -400,7 +399,7 @@ export const MemoryFilmRollSection: React.FC<MemoryFilmRollSectionProps> = ({
         <button
           type="button"
           onClick={onContinueToLetter}
-          className="inline-flex items-center gap-1.5 font-[var(--font-serif)] italic text-[14.5px] text-[#E6D6BC] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 font-serif italic text-[14.5px] text-[#E6D6BC] hover:text-white transition-colors cursor-pointer"
         >
           <span>{filmRoll.skipToLetterLabel}</span>
           <ArrowDown className="w-3.5 h-3.5" />

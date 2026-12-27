@@ -35,7 +35,7 @@ export const CoverFrontFace: React.FC = () => {
           <p className="font-mono text-[9.5px] tracking-[0.16em] text-[#8E8B83]">
             {meta.editionLabel}
           </p>
-          <h1 className="font-[var(--font-display)] text-[23px] xl:text-[26px] text-[#1C1B19] mt-2 leading-tight">
+          <h1 className="font-display text-[23px] xl:text-[26px] text-[#1C1B19] mt-2 leading-tight">
             {hero.coverTitle}
           </h1>
           <p className="font-sans text-[9.5px] font-medium tracking-[0.14em] text-[#5F5D57] mt-2.5">
@@ -58,7 +58,7 @@ export const CoverFrontFace: React.FC = () => {
             </div>
           </div>
         </div>
-        <p className="font-[var(--font-script)] text-[19px] text-[#B9B4AA] mt-5 text-center">
+        <p className="font-script text-[19px] text-[#B9B4AA] mt-5 text-center">
           {hero.coverQuote}
         </p>
       </div>
@@ -83,7 +83,7 @@ export const InsideCoverBackFace: React.FC = () => {
         <p className="font-mono text-[9.5px] tracking-[0.12em] text-[#B84A39] mb-3">
           {prologue.cardHeader}
         </p>
-        <div className="space-y-1.5 font-[var(--font-script)] font-bold text-[17px] leading-[26px] text-[#2A2926]">
+        <div className="space-y-1.5 font-script font-bold text-[17px] leading-[26px] text-[#2A2926]">
           {prologue.cardLines.map((line, i) => (
             <p key={i}>{line}</p>
           ))}
@@ -116,10 +116,10 @@ export const PrologueRightFace: React.FC = () => {
         <p className="font-sans text-[10px] font-semibold tracking-[0.18em] text-[#8E8B83]">
           {prologue.eyebrow}
         </p>
-        <h2 className="prologue-reveal font-[var(--font-display)] text-[26px] xl:text-[32px] leading-[1.2] text-[#1C1B19] mt-3">
+        <h2 className="prologue-reveal font-display text-[26px] xl:text-[32px] leading-[1.2] text-[#1C1B19] mt-3">
           {prologue.headline}
         </h2>
-        <p className="prologue-reveal font-[var(--font-serif)] text-[14px] xl:text-[15px] leading-[1.65] text-[#5F5D57] mt-4 max-w-[410px]">
+        <p className="prologue-reveal font-serif text-[14px] xl:text-[15px] leading-[1.65] text-[#5F5D57] mt-4 max-w-[410px]">
           {prologue.body}
         </p>
       </div>
@@ -128,7 +128,7 @@ export const PrologueRightFace: React.FC = () => {
       <div className="prologue-stamp relative z-10 my-auto pt-4 flex flex-col items-center">
         <div className="w-full max-w-[345px] flex justify-between px-2 mb-1">
           <div className="flex flex-col items-center">
-            <span className="font-[var(--font-script)] font-bold text-[15px] text-[#1C1B19]">
+            <span className="font-script font-bold text-[15px] text-[#1C1B19]">
               {prologue.partnerLeftNote}
             </span>
             <svg width="26" height="30" viewBox="0 0 26 30" fill="none" className="-mt-0.5">
@@ -142,7 +142,7 @@ export const PrologueRightFace: React.FC = () => {
             </svg>
           </div>
           <div className="flex flex-col items-center">
-            <span className="font-[var(--font-script)] font-bold text-[15px] text-[#1C1B19]">
+            <span className="font-script font-bold text-[15px] text-[#1C1B19]">
               {prologue.partnerRightNote}
             </span>
             <svg width="26" height="30" viewBox="0 0 26 30" fill="none" className="-mt-0.5">
@@ -168,7 +168,7 @@ export const PrologueRightFace: React.FC = () => {
         </div>
       </div>
 
-      <p className="relative z-10 text-right font-[var(--font-script)] font-bold text-[16px] text-[#8E8B83]">
+      <p className="relative z-10 text-right font-script font-bold text-[16px] text-[#8E8B83]">
         {prologue.turnHint}
       </p>
     </div>
@@ -188,10 +188,10 @@ export const Spread1LeftFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) => 
         <p className="font-sans text-[10px] font-semibold tracking-[0.16em] text-[#8E8B83]">
           {ch.eyebrow}
         </p>
-        <h2 className="font-[var(--font-display)] text-[28px] xl:text-[34px] leading-[1.18] text-[#1C1B19] mt-3">
+        <h2 className="font-display text-[28px] xl:text-[34px] leading-[1.18] text-[#1C1B19] mt-3">
           {ch.headline}
         </h2>
-        <div className="mt-4 space-y-3.5 font-[var(--font-serif)] text-[14px] xl:text-[15px] leading-[1.72] text-[#5F5D57]">
+        <div className="mt-4 space-y-3.5 font-serif text-[14px] xl:text-[15px] leading-[1.72] text-[#5F5D57]">
           {ch.paragraphs.map((p, idx) => (
             <p key={idx}>{p}</p>
           ))}
@@ -204,10 +204,10 @@ export const Spread1LeftFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) => 
           <SilverPaperclip className="absolute -top-5 left-5 -rotate-[10deg] z-20" />
           <div className="torn-paper-shadow">
             <div className="torn-paper-card !bg-[#EFEDE7] -rotate-[2.4deg] !p-4">
-              <p className="font-[var(--font-script)] font-bold text-[17px] leading-snug text-[#2A2926]">
+              <p className="font-script font-bold text-[17px] leading-snug text-[#2A2926]">
                 {ch.tornQuote}
               </p>
-              <p className="font-[var(--font-script)] text-[14px] text-[#6A6760] mt-1">
+              <p className="font-script text-[14px] text-[#6A6760] mt-1">
                 {ch.tornSource}
               </p>
             </div>
@@ -218,6 +218,7 @@ export const Spread1LeftFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) => 
           item={ch.miniPolaroid}
           onSelect={onSelectPolaroid}
           compact
+          hideCaption
           className="w-[132px] xl:w-[144px] shrink-0"
         />
       </div>
@@ -238,52 +239,20 @@ export const Spread1RightFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) =>
         {ch.rightEyebrow}
       </p>
 
-      <div className="relative z-10 flex-1 mt-3">
+      <div className="relative z-10 flex-1 mt-4">
         {/* Polaroid 1 (Top Left) */}
-        <div className="absolute top-1 left-1 w-[45%] max-w-[214px] z-10 hover:z-40 focus-within:z-40">
-          <PolaroidCard item={ch.polaroids[0]} onSelect={onSelectPolaroid} />
-        </div>
-
-        {/* Margin Note + Curved Arrow (Top Right) */}
-        <div className="absolute top-2 right-2 text-right max-w-[165px] pointer-events-none">
-          <p className="font-[var(--font-script)] font-bold text-[16px] leading-tight text-[#2A2926] whitespace-pre-line">
-            {ch.marginNotes.top}
-          </p>
-          <svg width="48" height="36" viewBox="0 0 48 36" fill="none" className="ml-auto mr-6 mt-1">
-            <path
-              d="M42 2 C32 22, 16 28, 3 26 M11 19 L3 26 L12 33"
-              stroke="#1C1B19"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+        <div className="absolute top-1 left-2 w-[47%] max-w-[224px] z-10 hover:z-40 focus-within:z-40">
+          <PolaroidCard item={ch.polaroids[0]} onSelect={onSelectPolaroid} hideCaption />
         </div>
 
         {/* Polaroid 2 (Center Right) */}
-        <div className="absolute top-[28%] right-2 w-[43%] max-w-[202px] z-20 hover:z-40 focus-within:z-40">
-          <PolaroidCard item={ch.polaroids[1]} onSelect={onSelectPolaroid} />
+        <div className="absolute top-[24%] right-2 w-[45%] max-w-[214px] z-20 hover:z-40 focus-within:z-40">
+          <PolaroidCard item={ch.polaroids[1]} onSelect={onSelectPolaroid} hideCaption />
         </div>
 
         {/* Polaroid 3 (Bottom Left) */}
-        <div className="absolute bottom-2 left-[10%] w-[42%] max-w-[196px] z-30 hover:z-40 focus-within:z-40">
-          <PolaroidCard item={ch.polaroids[2]} onSelect={onSelectPolaroid} />
-        </div>
-
-        {/* Bottom-Right Handwritten Note + Upward Curved Arrow */}
-        <div className="absolute bottom-5 right-2 max-w-[165px]">
-          <svg width="34" height="28" viewBox="0 0 34 28" fill="none" className="mb-1">
-            <path
-              d="M28 24 C12 20, 6 11, 6 2 M0 9 L6 2 L13 9"
-              stroke="#1C1B19"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <p className="font-[var(--font-script)] font-bold text-[15px] leading-tight text-[#2A2926] whitespace-pre-line">
-            {ch.marginNotes.bottom}
-          </p>
+        <div className="absolute bottom-3 left-[10%] w-[44%] max-w-[208px] z-30 hover:z-40 focus-within:z-40">
+          <PolaroidCard item={ch.polaroids[2]} onSelect={onSelectPolaroid} hideCaption />
         </div>
       </div>
     </div>
@@ -339,7 +308,7 @@ export const Spread3LeftFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) => 
             <span>{ch.runningHeader[1]}</span>
             <span>{ch.runningHeader[2]}</span>
           </div>
-          <p className="font-[var(--font-script)] font-bold text-[18px] leading-[26px] text-[#2A2926] mt-4">
+          <p className="font-script font-bold text-[18px] leading-[26px] text-[#2A2926] mt-4">
             {ch.introHandwriting}
           </p>
         </div>
@@ -383,10 +352,10 @@ export const Spread3LeftFace: React.FC<{ onSelectPolaroid: (p: PolaroidItem) => 
       <div
         className="absolute right-6 top-[27%] z-20 w-[178px] xl:w-[192px] bg-[#CBE07A] p-4 rounded-[2px] rotate-[4deg] shadow-[3px_8px_16px_rgba(28,25,20,0.18)]"
       >
-        <p className="font-[var(--font-script)] font-bold text-[15px] text-[#222911] mb-1.5">
+        <p className="font-script font-bold text-[15px] text-[#222911] mb-1.5">
           {ch.stickyTitle}
         </p>
-        <ul className="space-y-1 font-[var(--font-script)] font-bold text-[14.5px] leading-snug text-[#222911]">
+        <ul className="space-y-1 font-script font-bold text-[14.5px] leading-snug text-[#222911]">
           {ch.stickyItems.map((it) => (
             <li key={it}>- {it}</li>
           ))}
@@ -411,29 +380,22 @@ export const Spread3RightFace: React.FC = () => {
         <p className="font-sans text-[10px] font-medium tracking-[0.12em] text-[#1C1B19]">
           {ch.clippedHeader}
         </p>
-        <p className="font-[var(--font-script)] font-bold text-[17px] text-[#2A2926] mt-3">
+        <p className="font-script font-bold text-[17px] text-[#2A2926] mt-3">
           {ch.clippedSubtitle}
         </p>
-        <ul className="mt-1.5 space-y-1 font-[var(--font-script)] font-bold text-[17px] leading-[26px] text-[#2A2926]">
+        <ul className="mt-1.5 space-y-1 font-script font-bold text-[17px] leading-[26px] text-[#2A2926]">
           {ch.clippedItems.map((it) => (
             <li key={it}>{it}</li>
           ))}
         </ul>
       </div>
 
-      {/* Editorial Pull Quote & Reflection */}
-      <div className="relative z-10 my-auto pt-6">
-        <blockquote className="font-[var(--font-display)] italic text-[24px] xl:text-[28px] leading-[1.34] text-[#1C1B19]">
+      {/* Editorial Pull Quote (Spacious & Uncluttered) */}
+      <div className="relative z-10 my-auto pt-8">
+        <blockquote className="font-display italic text-[26px] xl:text-[30px] leading-[1.36] text-[#1C1B19]">
           {ch.pullQuote}
         </blockquote>
-        <p className="font-[var(--font-serif)] text-[14.5px] leading-[1.7] text-[#5F5D57] mt-5">
-          {ch.body}
-        </p>
       </div>
-
-      <p className="relative z-10 font-[var(--font-script)] font-bold text-[18px] text-[#8E8B83]">
-        {ch.closingHandwriting}
-      </p>
     </div>
   );
 };
@@ -452,7 +414,7 @@ export const Spread4LeftFace: React.FC = () => {
       {/* Hero Torn-Paper Cutout + Charcoal Marker Annotation */}
       <div className="relative z-10 flex flex-col items-center my-2">
         <div className="self-start ml-3 flex items-end gap-1 mb-0.5">
-          <span className="font-[var(--font-script)] font-bold text-[20px] text-[#1C1B19]">
+          <span className="font-script font-bold text-[20px] text-[#1C1B19]">
             {ch.cutoutNote}
           </span>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="-mb-2">

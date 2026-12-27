@@ -44,10 +44,10 @@ export const PostcardFooter: React.FC<PostcardFooterProps> = ({ onRewind }) => {
             {/* LEFT HALF: Personal Sign-off Letter + Animated Signature */}
             <div className="flex flex-col justify-between md:border-r md:border-[#D8D2C5] md:pr-9">
               <div>
-                <h2 className="font-[var(--font-display)] italic text-[28px] text-[#1C1B19]">
+                <h2 className="font-display italic text-[28px] text-[#1C1B19]">
                   {pc.greeting}
                 </h2>
-                <div className="mt-4 space-y-4 font-[var(--font-serif)] text-[15.5px] leading-[1.7] text-[#5F5D57]">
+                <div className="mt-4 space-y-4 font-serif text-[15.5px] leading-[1.7] text-[#5F5D57]">
                   {pc.paragraphs.map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
@@ -55,12 +55,12 @@ export const PostcardFooter: React.FC<PostcardFooterProps> = ({ onRewind }) => {
               </div>
 
               <div className="mt-8">
-                <p className="font-[var(--font-serif)] italic text-[15px] text-[#5F5D57]">
+                <p className="font-serif italic text-[15px] text-[#5F5D57]">
                   {pc.signOff}
                 </p>
                 {/* Animated SVG Calligraphic Signature */}
                 <div className="mt-1">
-                  <span className="font-[var(--font-signature)] text-[52px] leading-none text-[#1C1B19] block">
+                  <span className="font-signature text-[52px] leading-none text-[#1C1B19] block">
                     {pc.signature}
                   </span>
                 </div>
@@ -123,7 +123,7 @@ export const PostcardFooter: React.FC<PostcardFooterProps> = ({ onRewind }) => {
                     <span className="font-mono text-[10px] text-[#8E8B83] w-[62px] shrink-0">
                       {field.label}
                     </span>
-                    <span className="font-[var(--font-script)] font-bold text-[19px] text-[#2A2926] leading-none">
+                    <span className="font-script font-bold text-[19px] text-[#2A2926] leading-none">
                       {field.value}
                     </span>
                   </div>
@@ -144,7 +144,7 @@ export const PostcardFooter: React.FC<PostcardFooterProps> = ({ onRewind }) => {
         </div>
       </div>
 
-      <p className="mt-10 font-[var(--font-serif)] italic text-[14px] text-[#6E6C66] text-center">
+      <p className="mt-10 font-serif italic text-[14px] text-[#6E6C66] text-center">
         {pc.colophonCredit}
       </p>
     </footer>

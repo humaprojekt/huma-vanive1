@@ -18,11 +18,11 @@ export const MEMORY_MAP_DATA = {
   backLabel: 'Album',
   headerTitle: 'PETA KENANGAN TUADI & ADE',
   totalLabel: 'JEJAK CERITA · BALI & SEKITARNYA',
-  hintLabel: 'Klik tiap pin buat lihat foto & ceritanya',
+  hintLabel: 'Klik pin buat lihat ceritanya',
   pins: [
     {
       id: 'pin-1',
-      label: 'Antar Ade Ngejob',
+      label: 'Antar Ngejob',
       count: 29,
       side: 'left',
       xPct: 22,
@@ -35,7 +35,7 @@ export const MEMORY_MAP_DATA = {
     },
     {
       id: 'pin-2',
-      label: 'Primakara · Build With AI',
+      label: 'Primakara',
       count: 14,
       side: 'left',
       xPct: 54,
@@ -48,7 +48,7 @@ export const MEMORY_MAP_DATA = {
     },
     {
       id: 'pin-3',
-      label: 'Sungai Hutan · Hunting Foto',
+      label: 'Sungai Hutan',
       count: 24,
       side: 'left',
       xPct: 22,
@@ -61,7 +61,7 @@ export const MEMORY_MAP_DATA = {
     },
     {
       id: 'pin-4',
-      label: 'Indogrosir · Lorong 06A',
+      label: 'Indogrosir',
       count: 8,
       side: 'left',
       xPct: 64,
@@ -74,7 +74,7 @@ export const MEMORY_MAP_DATA = {
     },
     {
       id: 'pin-5',
-      label: 'Bobo · Berandalan Gang',
+      label: 'Bobo',
       count: 18,
       side: 'right',
       xPct: 18,
@@ -87,7 +87,7 @@ export const MEMORY_MAP_DATA = {
     },
     {
       id: 'pin-6',
-      label: 'Liburan ke Marine Park',
+      label: 'Marine Park',
       count: 26,
       side: 'right',
       xPct: 62,
@@ -106,7 +106,7 @@ export const MEMORY_MAP_DATA = {
     },
     {
       id: 'pin-7',
-      label: 'Aku, Dia & Binatang',
+      label: 'Kucing & Anjing',
       count: 25,
       side: 'right',
       xPct: 33,
@@ -119,7 +119,7 @@ export const MEMORY_MAP_DATA = {
     },
     {
       id: 'pin-8',
-      label: 'Misi Makan & Pokcoy Rebus',
+      label: 'Misi Makan',
       count: 34,
       side: 'right',
       xPct: 66,

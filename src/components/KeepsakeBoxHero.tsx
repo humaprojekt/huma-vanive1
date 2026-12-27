@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { BookOpen, KeyRound, Mail, Sparkles, X } from 'lucide-react';
+import { BookOpen, Mail, Sparkles, X } from 'lucide-react';
 import { KEEPSAKE_DATA } from '../data/keepsake';
 import { SCRAPBOOK_DATA } from '../data/scrapbook';
 import { soundEngine } from '../lib/soundEngine';
@@ -11,7 +11,6 @@ interface KeepsakeBoxHeroProps {
   loopCount: number;
   onOpenBox: () => void;
   onEnterBook: () => void;
-  onJumpToLetter: () => void;
 }
 
 /**
@@ -24,7 +23,6 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
   loopCount,
   onOpenBox,
   onEnterBook,
-  onJumpToLetter,
 }) => {
   const lidRef = useRef<HTMLDivElement | null>(null);
   const lidShadeRef = useRef<HTMLDivElement | null>(null);
@@ -33,7 +31,6 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
   const openHintRef = useRef<HTMLDivElement | null>(null);
 
   const [showBoxNote, setShowBoxNote] = useState(false);
-  const [showKeyTip, setShowKeyTip] = useState(false);
   const hasAnimatedOpenRef = useRef(false);
 
   const box = KEEPSAKE_DATA.box;
@@ -216,7 +213,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
                       <p className="font-mono text-[7px] tracking-[0.15em] text-[#7D7970]">
                         {SCRAPBOOK_DATA.meta.editionLabel}
                       </p>
-                      <p className="font-[var(--font-display)] text-[14px] text-[#1C1B19] mt-0.5 leading-tight">
+                      <p className="font-display text-[14px] text-[#1C1B19] mt-0.5 leading-tight">
                         {SCRAPBOOK_DATA.hero.coverTitle}
                       </p>
                     </div>
@@ -239,34 +236,6 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
                     <BookOpen className="w-3 h-3" /> {box.openBookCta}
                   </span>
                 </button>
-
-                {/* Antique Brass Key Tag tucked bottom-left */}
-                <div
-                  className="absolute bottom-0 left-2 z-20"
-                  onMouseEnter={() => setShowKeyTip(true)}
-                  onMouseLeave={() => setShowKeyTip(false)}
-                >
-                  <button
-                    type="button"
-                    disabled={!isOpen}
-                    onClick={() => {
-                      soundEngine.playBrassLatch();
-                      onJumpToLetter();
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] paper-cotton border border-[#C9BEA8] text-[#3A2E22] shadow-papercraft hover:bg-[#1C1B19] hover:text-[#FAF6EE] hover:border-[#1C1B19] transition-colors cursor-pointer"
-                    title={box.keyTooltip}
-                  >
-                    <KeyRound className="w-3 h-3 -rotate-45 text-[#9C763A]" />
-                    <span className="font-mono text-[8.5px] tracking-[0.12em] uppercase">
-                      Kunci Surat
-                    </span>
-                  </button>
-                  {showKeyTip && isOpen && (
-                    <div className="absolute -top-9 left-0 whitespace-nowrap px-2.5 py-1 rounded bg-[#1C1713] text-[#F4E8D1] font-mono text-[9px] shadow-xl">
-                      {box.keyTooltip}
-                    </div>
-                  )}
-                </div>
               </div>
 
               {/* RIGHT COMPARTMENT: Handmade Cotton Rag Paper Note Bundle */}
@@ -278,7 +247,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
                     soundEngine.playPaperTap();
                     setShowBoxNote(true);
                   }}
-                  className="group relative w-[214px] xl:w-[230px] h-[256px] xl:h-[272px] paper-cotton rounded-[2px] p-5 text-left rotate-[1.4deg] shadow-papercraft border border-[#DCD4C3] transition-all duration-400 hover:rotate-0 hover:-translate-y-2 cursor-pointer focus:outline-none"
+                  className="group relative w-[214px] xl:w-[230px] h-[242px] xl:h-[258px] paper-cotton rounded-[2px] p-6 text-left rotate-[1.4deg] shadow-papercraft border border-[#DCD4C3] transition-all duration-400 hover:rotate-0 hover:-translate-y-2 cursor-pointer focus:outline-none flex flex-col justify-between"
                 >
                   {/* Layered second cotton sheet peeking beneath */}
                   <div className="pointer-events-none absolute -inset-1 -z-10 rounded-[2px] bg-[#E3DAC8] -rotate-[3.2deg] shadow-md" />
@@ -286,18 +255,17 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
                   {/* Delicate masking tape tab holding top edge */}
                   <div className="washi-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-[56px] h-[15px] -rotate-[2deg]" />
 
-                  <p className="font-mono text-[8px] tracking-[0.15em] text-[#9E4936]">
-                    {box.boxNote.badge}
-                  </p>
-                  <p className="font-[var(--font-display)] italic text-[17px] text-[#1C1B19] mt-2 leading-snug">
-                    {box.boxNote.title}
-                  </p>
-                  <div className="w-8 h-[1px] bg-[#CFC5B2] my-2.5" />
-                  <p className="font-[var(--font-serif)] text-[12.5px] leading-[1.6] text-[#4E4A42] line-clamp-4">
-                    {box.boxNote.body[0]}
-                  </p>
+                  <div>
+                    <p className="font-mono text-[8px] tracking-[0.15em] text-[#9E4936]">
+                      {box.boxNote.badge}
+                    </p>
+                    <p className="font-display italic text-[20px] text-[#1C1B19] mt-3 leading-snug">
+                      {box.boxNote.title}
+                    </p>
+                    <div className="w-10 h-[1px] bg-[#CFC5B2] mt-4" />
+                  </div>
 
-                  <span className="absolute bottom-3.5 inset-x-4 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-[3px] bg-[#24211E] text-[#F8F4EC] font-mono text-[8.5px] tracking-[0.13em] uppercase group-hover:bg-[#9E4936] transition-colors">
+                  <span className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-[3px] bg-[#24211E] text-[#F8F4EC] font-mono text-[8.5px] tracking-[0.13em] uppercase group-hover:bg-[#9E4936] transition-colors">
                     <Mail className="w-3 h-3" /> Baca Catatan Awal
                   </span>
                 </button>
@@ -349,7 +317,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
                   <p className="font-mono text-[8px] tracking-[0.2em] text-[#7A746A]">
                     {box.plaqueSubtitle}
                   </p>
-                  <h1 className="font-[var(--font-display)] text-[22px] xl:text-[24px] text-[#1C1B19] mt-0.5 leading-tight">
+                  <h1 className="font-display text-[22px] xl:text-[24px] text-[#1C1B19] mt-0.5 leading-tight">
                     {box.plaqueTitle}
                   </h1>
                 </div>
@@ -358,7 +326,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
               {/* Whispered Handmade Paper Tag below the Satin Bow inviting click */}
               {!isOpen && (
                 <div className="pointer-events-none absolute bottom-[12%] left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center gap-2 px-5 py-2 rounded-[3px] paper-cotton border border-[#CFC5B2] text-[#2A2621] font-[var(--font-serif)] italic text-[14.5px] shadow-[0_6px_18px_rgba(14,10,6,0.34)] group-hover:bg-[#1C1B19] group-hover:text-[#FAF6EE] group-hover:border-[#1C1B19] transition-colors">
+                  <span className="inline-flex items-center gap-2 px-5 py-2 rounded-[3px] paper-cotton border border-[#CFC5B2] text-[#2A2621] font-serif italic text-[14.5px] shadow-[0_6px_18px_rgba(14,10,6,0.34)] group-hover:bg-[#1C1B19] group-hover:text-[#FAF6EE] group-hover:border-[#1C1B19] transition-colors">
                     {box.closedPrompt}
                   </span>
                 </div>
@@ -399,17 +367,10 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
             isOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <p className="font-[var(--font-serif)] italic text-[15px] text-[#F2E6D3]/92 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+          <p className="font-serif italic text-[15px] text-[#F2E6D3]/92 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
             {box.openHint}
           </p>
         </div>
-
-        {/* Quiet audio hint when closed */}
-        {!isOpen && (
-          <p className="relative z-20 mt-9 font-mono text-[10px] tracking-[0.15em] text-[#E4D5BC]/75 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
-            {box.closedSubPrompt}
-          </p>
-        )}
       </div>
 
       {/* Natural bottom vignette transition into MilestonesBridge */}
@@ -443,17 +404,17 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
             <p className="font-mono text-[9.5px] tracking-[0.2em] text-[#9E4936]">
               {box.boxNote.badge}
             </p>
-            <h3 className="font-[var(--font-display)] italic text-[28px] text-[#1C1B19] mt-2 leading-tight">
+            <h3 className="font-display italic text-[28px] text-[#1C1B19] mt-2 leading-tight">
               {box.boxNote.title}
             </h3>
             <p className="font-mono text-[10px] text-[#858076] mt-1">{box.boxNote.date}</p>
             <div className="w-12 h-[1px] bg-[#CFC5B2] my-5" />
-            <div className="space-y-4 font-[var(--font-serif)] text-[16px] leading-[1.78] text-[#403D37]">
+            <div className="space-y-4 font-serif text-[16px] leading-[1.78] text-[#403D37]">
               {box.boxNote.body.map((p, idx) => (
                 <p key={idx}>{p}</p>
               ))}
             </div>
-            <p className="font-[var(--font-script)] font-bold text-[23px] text-[#1C1B19] mt-7 text-right">
+            <p className="font-script font-bold text-[23px] text-[#1C1B19] mt-7 text-right">
               {box.boxNote.signature}
             </p>
           </div>

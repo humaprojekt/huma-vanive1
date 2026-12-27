@@ -96,7 +96,6 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
     Math.min(SONG_DATA.lyrics.length - 4, activeIdx - 1)
   );
   const visibleLyrics = SONG_DATA.lyrics.slice(windowStart, windowStart + 4);
-  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
     <section
@@ -135,7 +134,7 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
             data-fan-idx={idx}
             className={`scattered-polaroid pointer-events-auto absolute ${pos}`}
           >
-            <PolaroidCard item={item} onSelect={onSelectPolaroid} showTape={false} compact />
+            <PolaroidCard item={item} onSelect={onSelectPolaroid} showTape={false} compact hideCaption />
           </div>
         ))}
       </div>
@@ -195,7 +194,7 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
               <p className="font-mono text-[9.5px] tracking-[0.14em] text-[#B84A39]">
                 {isPlaying ? SONG_DATA.badge : 'SIAP DIPUTAR · LAGU KITA'}
               </p>
-              <h3 className="font-[var(--font-display)] text-[22px] text-[#1C1B19] mt-0.5 leading-snug">
+              <h3 className="font-display text-[22px] text-[#1C1B19] mt-0.5 leading-snug">
                 {SONG_DATA.title}
               </h3>
               <p className="text-[12px] text-[#8E8B83]">{SONG_DATA.artist}</p>
@@ -285,8 +284,8 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
                     }}
                     className={`text-left transition-all duration-500 rounded-[10px] cursor-pointer ${
                       isActive
-                        ? 'px-4 py-3 bg-[#F4E6A4]/40 border border-[#E8D78A]/80 font-[var(--font-display)] italic text-[20px] sm:text-[22px] text-[#1C1B19] leading-snug shadow-[0_2px_10px_rgba(244,230,164,0.3)] scale-[1.01]'
-                        : 'px-2 py-1 font-[var(--font-serif)] italic text-[15px] text-[#8E8B83] hover:text-[#5F5D57] opacity-75'
+                        ? 'px-4 py-3 bg-[#F4E6A4]/40 border border-[#E8D78A]/80 font-display italic text-[20px] sm:text-[22px] text-[#1C1B19] leading-snug shadow-[0_2px_10px_rgba(244,230,164,0.3)] scale-[1.01]'
+                        : 'px-2 py-1 font-serif italic text-[15px] text-[#8E8B83] hover:text-[#5F5D57] opacity-75'
                     }`}
                   >
                     {line.text}
@@ -295,15 +294,10 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
               })}
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <span className="font-[var(--font-script)] text-[16px] text-[#8E8B83]">
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <span className="font-script text-[16px] text-[#8E8B83]">
                 {SONG_DATA.scrollHint}
               </span>
-              {!SONG_DATA.audioUrl && (
-                <span className="font-mono text-[9px] text-[#8E8B83]/80">
-                  MODE PRATINJAU · {Math.round(progressPct)}%
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -312,7 +306,7 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
       {/* Mobile horizontal strip of loose Polaroids below player */}
       <div className="lg:hidden mt-10 w-full max-w-[420px] grid grid-cols-3 gap-3">
         {SCRAPBOOK_DATA.closingPolaroids.slice(0, 3).map((item) => (
-          <PolaroidCard key={item.id} item={item} onSelect={onSelectPolaroid} showTape={false} compact />
+          <PolaroidCard key={item.id} item={item} onSelect={onSelectPolaroid} showTape={false} compact hideCaption />
         ))}
       </div>
     </section>

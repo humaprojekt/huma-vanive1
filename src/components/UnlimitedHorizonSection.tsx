@@ -7,9 +7,7 @@ import {
   Calendar,
   Check,
   Clock,
-  Compass,
   ExternalLink,
-  Feather,
   Heart,
   Infinity as InfinityIcon,
   MapPin,
@@ -43,8 +41,10 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
   const oceanLayerRef = useRef<HTMLDivElement | null>(null);
   const meadowLayerRef = useRef<HTMLDivElement | null>(null);
   const flapRef = useRef<HTMLDivElement | null>(null);
+  const letterSheetRef = useRef<HTMLDivElement | null>(null);
   const loopSentinelRef = useRef<HTMLDivElement | null>(null);
   const autoLoopArmRef = useRef<boolean>(false);
+  const autoLoopArmedAtRef = useRef<number>(0);
 
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
   const [letterModalOpen, setLetterModalOpen] = useState(false);
@@ -69,7 +69,12 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
       setPsRevealed(false);
       setDateConfirmed(false);
       if (flapRef.current) {
+        gsap.killTweensOf(flapRef.current);
         gsap.set(flapRef.current, { rotateX: 0 });
+      }
+      if (letterSheetRef.current) {
+        gsap.killTweensOf(letterSheetRef.current);
+        gsap.set(letterSheetRef.current, { y: 74, opacity: 0 });
       }
     }
   }, [isLooping]);
@@ -128,34 +133,32 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
         }
       );
 
-      gsap.fromTo(
-        '.unwritten-card',
-        { y: 26, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          stagger: 0.12,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '#unwritten-chapters-block',
-            start: 'top 78%',
-            toggleActions: 'play none none reverse',
-            onEnter: () => {
-              onEnterSection('TIME LOOP · UNLIMITED JOURNEY');
-              autoLoopArmRef.current = true;
-            },
-            onEnterBack: () => onEnterSection('TIME LOOP · UNLIMITED JOURNEY'),
-          },
-        }
-      );
+      ScrollTrigger.create({
+        trigger: '#time-loop-block',
+        start: 'top 60%',
+        onEnter: () => {
+          onEnterSection('TIME LOOP · UNLIMITED JOURNEY');
+          autoLoopArmRef.current = true;
+          autoLoopArmedAtRef.current = Date.now();
+        },
+        onEnterBack: () => onEnterSection('TIME LOOP · UNLIMITED JOURNEY'),
+        onLeaveBack: () => {
+          autoLoopArmRef.current = false;
+        },
+      });
 
       if (sentinel) {
         ScrollTrigger.create({
           trigger: sentinel,
           start: 'bottom bottom',
           onEnter: () => {
-            if (autoLoopArmRef.current && !isLoopingRef.current && !letterModalOpenRef.current) {
+            const dwelledLongEnough = Date.now() - autoLoopArmedAtRef.current >= 1400;
+            if (
+              autoLoopArmRef.current &&
+              dwelledLongEnough &&
+              !isLoopingRef.current &&
+              !letterModalOpenRef.current
+            ) {
               autoLoopArmRef.current = false;
               onTriggerTimeLoop();
             }
@@ -172,16 +175,40 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
     setActiveSheet('letter');
     if (!envelopeOpened) {
       setEnvelopeOpened(true);
+      const tl = gsap.timeline();
+
+      // 1. Top flap smoothly lifts UP (rotateX +120deg) with clean blank cotton backface
       if (flapRef.current) {
-        gsap.to(flapRef.current, {
-          rotateX: 165,
-          duration: 0.78,
-          ease: 'power3.inOut',
-        });
+        tl.to(
+          flapRef.current,
+          {
+            rotateX: 120,
+            duration: 0.48,
+            ease: 'power2.inOut',
+          },
+          0.05
+        );
       }
+
+      // 2. Crisp cotton letter sheet slides cleanly UP & OUT from inside the front V-pocket
+      if (letterSheetRef.current) {
+        tl.fromTo(
+          letterSheetRef.current,
+          { y: 74, opacity: 0 },
+          {
+            y: -54,
+            opacity: 1,
+            duration: 0.58,
+            ease: 'power3.out',
+          },
+          0.26
+        );
+      }
+
+      // 3. Open the full reading modal once the letter has smoothly emerged
       window.setTimeout(() => {
         setLetterModalOpen(true);
-      }, 480);
+      }, 860);
     } else {
       setLetterModalOpen(true);
     }
@@ -233,21 +260,18 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
       {/* =====================================================================
           ACT 3A: REAL COTTON ENVELOPE WITH PHOTOGRAPHED BOTANICAL WAX SEAL
           ===================================================================== */}
-      <div className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-8 pt-28 pb-20">
-        <div className="text-center max-w-[680px] mb-11">
+      <div className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-8 pt-24 pb-24">
+        <div className="text-center max-w-[680px] mb-[104px]">
           <p className="font-mono text-[10px] tracking-[0.25em] text-[#35322D] paper-cotton inline-block px-4 py-1.5 rounded-[3px] border border-[#DDD5C5] shadow-sm">
             {horizon.eyebrow}
           </p>
-          <h2 className="font-[var(--font-display)] text-[36px] xl:text-[42px] leading-[1.2] text-[#1C1B19] mt-5 drop-shadow-[0_1px_14px_rgba(255,255,255,0.68)]">
+          <h2 className="font-display text-[36px] xl:text-[42px] leading-[1.2] text-[#1C1B19] mt-5 drop-shadow-[0_1px_14px_rgba(255,255,255,0.68)]">
             {horizon.headline}
           </h2>
-          <p className="font-[var(--font-serif)] text-[16.5px] leading-[1.7] text-[#35332E] mt-3.5 max-w-[580px] mx-auto drop-shadow-[0_1px_10px_rgba(255,255,255,0.72)]">
-            {horizon.subheadline}
-          </p>
         </div>
 
-        {/* FLOATING 300GSM COTTON RAG ENVELOPE + REAL PHOTOGRAPHED WAX SEAL (Refs 6 & 7) */}
-        <div className="envelope-float relative" style={{ perspective: '1600px' }}>
+        {/* FLOATING 300GSM COTTON RAG ENVELOPE + PHYSICAL LETTER PULL-OUT ANIMATION */}
+        <div className="envelope-float relative">
           <div
             onClick={handleOpenFeelingLetter}
             role="button"
@@ -259,183 +283,195 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
               }
             }}
             aria-label="Buka amplop surat perasaan"
-            className="group relative w-[530px] xl:w-[570px] h-[342px] xl:h-[364px] rounded-[2px] paper-cotton cursor-pointer transition-transform duration-500 hover:scale-[1.018]"
+            className="group relative w-[530px] xl:w-[570px] h-[332px] xl:h-[354px] rounded-[2px] cursor-pointer transition-transform duration-500 hover:scale-[1.016]"
             style={{
               boxShadow:
                 '0 2px 5px rgba(22, 20, 16, 0.16), 0 18px 36px rgba(18, 22, 26, 0.24), 0 36px 76px rgba(14, 18, 22, 0.22)',
-              transformStyle: 'preserve-3d',
             }}
           >
-            {/* Subtle warm cotton edge bevel highlight */}
-            <div className="pointer-events-none absolute inset-0 border border-white/65 rounded-[2px]" />
-
-            {/* Inner folded cotton letter sheet rising gently when opened */}
+            {/* LAYER 0: Envelope Inner Back Wall (visible inside when flap opens) */}
             <div
-              className={`pointer-events-none absolute inset-x-7 top-5 h-[196px] paper-cotton border border-[#DDD4C2] rounded-[2px] p-5 shadow-papercraft transition-transform duration-700 ${
-                envelopeOpened ? '-translate-y-12' : 'translate-y-4 opacity-0'
-              }`}
+              className="pointer-events-none absolute inset-0 z-0 rounded-[2px] paper-cotton border border-[#D4CAB7]"
+              style={{
+                backgroundColor: '#EAE1CE',
+                boxShadow: 'inset 0 22px 34px rgba(52, 42, 28, 0.16)',
+              }}
+            />
+
+            {/* LAYER 1 (z-10): Crisp Cotton Letter Sheet sliding smoothly UP & OUT from inside the pocket */}
+            <div
+              ref={letterSheetRef}
+              className="pointer-events-none absolute inset-x-7 top-3 h-[236px] z-10 paper-cotton border border-[#DDD4C2] rounded-[2px] px-7 py-5 shadow-[0_-6px_22px_rgba(24,18,12,0.16)]"
+              style={{ opacity: 0, transform: 'translateY(74px)' }}
             >
-              <p className="font-[var(--font-display)] italic text-[20px] text-[#1C1B19]">
+              <div className="flex items-center justify-between border-b border-[#DED5C3] pb-2.5">
+                <span className="font-mono text-[8.5px] tracking-[0.2em] text-[#9E4936] uppercase">
+                  {feelingLetter.eyebrow}
+                </span>
+                <span className="font-mono text-[8.5px] tracking-[0.14em] text-[#8A8377]">
+                  {feelingLetter.dateLabel}
+                </span>
+              </div>
+              <p className="font-display italic text-[20px] text-[#1C1B19] mt-3">
                 {feelingLetter.title}
               </p>
-              <p className="font-[var(--font-serif)] text-[13px] text-[#66625B] mt-2 line-clamp-3">
+              <p className="font-serif text-[13px] leading-[1.68] text-[#55514A] mt-2 line-clamp-3">
                 {feelingLetter.paragraphs[0]}
               </p>
             </div>
 
-            {/* Subtle Natural Paper-Fold Shading Creases (matte realistic light & shadow, no flat solid fill) */}
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(33deg, rgba(175, 164, 144, 0.18) 0%, transparent 45%, transparent 55%, rgba(162, 150, 130, 0.22) 100%)',
-              }}
-            />
-            <svg
-              viewBox="0 0 570 364"
-              className="pointer-events-none absolute inset-0 w-full h-full"
-              preserveAspectRatio="none"
-            >
-              <line x1="0" y1="364" x2="285" y2="156" stroke="#C8BFA9" strokeOpacity="0.65" strokeWidth="1" />
-              <line x1="570" y1="364" x2="285" y2="156" stroke="#C8BFA9" strokeOpacity="0.65" strokeWidth="1" />
-              <line x1="0" y1="0" x2="230" y2="180" stroke="#D5CCB8" strokeOpacity="0.45" strokeWidth="1" />
-              <line x1="570" y1="0" x2="340" y2="180" stroke="#D5CCB8" strokeOpacity="0.45" strokeWidth="1" />
-            </svg>
+            {/* LAYER 2 (z-20): Physical Front Envelope V-Pocket (conceals lower half of the sliding letter) */}
+            <div className="pointer-events-none absolute inset-0 z-20 rounded-[2px] overflow-hidden">
+              <div
+                className="absolute inset-0 paper-cotton"
+                style={{
+                  clipPath: 'polygon(0% 0%, 50% 48%, 100% 0%, 100% 100%, 0% 100%)',
+                }}
+              />
+              {/* Subtle natural paper-fold bevels along the V-pocket */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  clipPath: 'polygon(0% 0%, 50% 48%, 100% 0%, 100% 100%, 0% 100%)',
+                  background:
+                    'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(168,156,136,0.12) 48%, rgba(145,134,114,0.18) 100%)',
+                }}
+              />
+              <svg
+                viewBox="0 0 570 354"
+                className="absolute inset-0 w-full h-full"
+                preserveAspectRatio="none"
+              >
+                <line x1="0" y1="0" x2="285" y2="170" stroke="#CFC5B0" strokeOpacity="0.72" strokeWidth="1" />
+                <line x1="570" y1="0" x2="285" y2="170" stroke="#CFC5B0" strokeOpacity="0.72" strokeWidth="1" />
+                <line x1="0" y1="354" x2="285" y2="162" stroke="#C8BFA9" strokeOpacity="0.65" strokeWidth="1" />
+                <line x1="570" y1="354" x2="285" y2="162" stroke="#C8BFA9" strokeOpacity="0.65" strokeWidth="1" />
+              </svg>
 
-            {/* Bottom Envelope Typography */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10 text-center px-8">
-              <p className="font-mono text-[9.5px] tracking-[0.22em] text-[#6E695F]">
-                {horizon.envelope.bottomLine1}
-              </p>
-              <p className="font-[var(--font-serif)] italic text-[14px] text-[#4E4B44] mt-1.5">
-                {horizon.envelope.bottomLine2}
-              </p>
+              {/* Outer cotton edge highlight */}
+              <div className="absolute inset-0 border border-white/60 rounded-[2px]" />
+
+              {/* Bottom Envelope Typography */}
+              <div className="absolute inset-x-0 bottom-7 text-center px-8">
+                <p className="font-mono text-[9.5px] tracking-[0.22em] text-[#6E695F]">
+                  {horizon.envelope.bottomLine1}
+                </p>
+                <p className="font-serif italic text-[14px] text-[#4E4B44] mt-1.5">
+                  {envelopeOpened
+                    ? horizon.envelope.openedBottomLine
+                    : horizon.envelope.bottomLine2}
+                </p>
+              </div>
             </div>
 
-            {/* 3D HINGED COTTON TOP FLAP + REAL PHOTOGRAPHED BOTANICAL WAX SEAL */}
+            {/* LAYER 3: Isolated 3D Perspective Flap Wrapper (z-30 closed -> z-[5] once open, so letter cleanly slides in front!) */}
             <div
-              ref={flapRef}
-              className="absolute inset-x-0 top-0 h-[222px] z-20"
-              style={{
-                transformOrigin: 'top center',
-                transformStyle: 'preserve-3d',
-              }}
+              className={`pointer-events-none absolute inset-x-0 top-0 h-[172px] transition-[z-index] duration-0 ${
+                envelopeOpened ? 'z-[5] delay-[240ms]' : 'z-30'
+              }`}
+              style={{ perspective: '1400px' }}
             >
-              {/* Cotton-Textured Triangular Flap Cut with Soft Realistic Cast Shadow */}
               <div
-                className="w-full h-full"
+                ref={flapRef}
+                className="relative w-full h-full"
                 style={{
-                  filter: 'drop-shadow(0 6px 10px rgba(34, 28, 18, 0.14))',
+                  transformOrigin: 'top center',
+                  transformStyle: 'preserve-3d',
                 }}
               >
+                {/* FRONT FACE (Hidden cleanly via backfaceVisibility once flap folds past 90deg) */}
                 <div
-                  className="w-full h-full paper-cotton"
+                  className="absolute inset-0"
                   style={{
-                    clipPath: 'polygon(0% 0%, 100% 0%, 52.2% 94%, 50% 96.5%, 47.8% 94%)',
-                    boxShadow: 'inset 0 -18px 26px rgba(185, 174, 154, 0.16)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
                   }}
-                />
-              </div>
+                >
+                  <div
+                    className="w-full h-full"
+                    style={{
+                      filter: 'drop-shadow(0 6px 10px rgba(34, 28, 18, 0.14))',
+                    }}
+                  >
+                    <div
+                      className="w-full h-full paper-cotton"
+                      style={{
+                        clipPath: 'polygon(0% 0%, 100% 0%, 52.2% 94%, 50% 96.5%, 47.8% 94%)',
+                        boxShadow: 'inset 0 -18px 26px rgba(185, 174, 154, 0.16)',
+                      }}
+                    />
+                  </div>
 
-              {/* Editorial Calligraphy Title on Cotton Flap (Ref 7!) */}
-              <div className="pointer-events-none absolute inset-x-0 top-6 text-center px-10">
-                <p className="font-[var(--font-signature)] text-[64px] leading-[0.82] text-[#1D2228]">
-                  {horizon.envelope.topScript}
-                </p>
-                <p className="font-mono text-[8.5px] tracking-[0.22em] text-[#6E685D] mt-2">
-                  {horizon.envelope.subTitle}
-                </p>
-              </div>
+                  {/* Editorial Title on Closed Cotton Flap */}
+                  <div className="absolute inset-x-0 top-5 text-center px-10">
+                    <p className="font-signature text-[58px] leading-[0.85] text-[#1D2228]">
+                      {horizon.envelope.topScript}
+                    </p>
+                    <p className="font-mono text-[8.5px] tracking-[0.22em] text-[#6E685D] mt-2">
+                      {horizon.envelope.subTitle}
+                    </p>
+                  </div>
 
-              {/* REAL PHOTOGRAPHED TERRACOTTA-BRONZE BOTANICAL WAX SEAL (Ref 6!) */}
-              <div
-                className={`absolute left-1/2 -bottom-[32px] -translate-x-1/2 w-[108px] h-[108px] flex items-center justify-center transition-all duration-500 ${
-                  envelopeOpened
-                    ? 'scale-75 opacity-0'
-                    : 'group-hover:scale-[1.07]'
-                }`}
-              >
-                <img
-                  src={cldCraft('wax-seal', 360)}
-                  alt="Segel lilin botani"
-                  className="w-full h-full object-cover rounded-full mix-blend-multiply"
+                  {/* REAL PHOTOGRAPHED TERRACOTTA-BRONZE BOTANICAL WAX SEAL */}
+                  <div
+                    className={`absolute left-1/2 -bottom-[34px] -translate-x-1/2 w-[104px] h-[104px] flex items-center justify-center transition-all duration-300 ${
+                      envelopeOpened ? 'scale-75 opacity-0' : 'group-hover:scale-[1.07]'
+                    }`}
+                  >
+                    <img
+                      src={cldCraft('wax-seal', 360)}
+                      alt="Segel lilin botani"
+                      className="w-full h-full object-cover rounded-full mix-blend-multiply"
+                      style={{
+                        WebkitMaskImage:
+                          'radial-gradient(circle, black 46%, rgba(0,0,0,0.85) 56%, transparent 70%)',
+                        maskImage:
+                          'radial-gradient(circle, black 46%, rgba(0,0,0,0.85) 56%, transparent 70%)',
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* BACK FACE (Clean blank handmade cotton lining, ZERO mirrored text!) */}
+                <div
+                  className="absolute inset-0"
                   style={{
-                    WebkitMaskImage:
-                      'radial-gradient(circle, black 46%, rgba(0,0,0,0.85) 56%, transparent 70%)',
-                    maskImage:
-                      'radial-gradient(circle, black 46%, rgba(0,0,0,0.85) 56%, transparent 70%)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    transform: 'rotateX(180deg)',
                   }}
-                />
+                >
+                  <div
+                    className="w-full h-full paper-cotton"
+                    style={{
+                      backgroundColor: '#EFE7D6',
+                      clipPath: 'polygon(0% 0%, 100% 0%, 52.2% 94%, 50% 96.5%, 47.8% 94%)',
+                      boxShadow: 'inset 0 12px 24px rgba(96, 84, 66, 0.14)',
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* DEDICATED CLICKABLE WORDS (Place to open your real feelings) */}
-        <div className="mt-16 text-center">
-          <p className="font-[var(--font-serif)] italic text-[16px] text-[#2A2926] drop-shadow-[0_1px_8px_rgba(255,255,255,0.8)]">
-            {horizon.clickableWords.lead}
-          </p>
-          <button
-            type="button"
-            onClick={handleOpenFeelingLetter}
-            className="group relative mt-3.5 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-[4px] bg-[#1E1C1A]/92 backdrop-blur-md text-[#FAF6EE] border border-[#E5D7BF]/35 shadow-[0_14px_34px_rgba(16,18,22,0.28)] hover:bg-[#9E4936] hover:border-[#F5E6C8]/60 active:scale-[0.99] transition-all duration-300 cursor-pointer"
-          >
-            <Feather className="w-4 h-4 text-[#E6C996] group-hover:text-white transition-colors" />
-            <span className="font-[var(--font-display)] italic text-[19px] tracking-wide">
-              {envelopeOpened
-                ? horizon.clickableWords.openedTriggerText
-                : horizon.clickableWords.triggerText}
-            </span>
-          </button>
         </div>
       </div>
 
       {/* =====================================================================
-          ACT 3B + ACT 4: UNWRITTEN CHAPTERS & SEAMLESS TIME-LOOP PORTAL (Ref 7)
+          ACT 4: SERENE OCEAN HORIZON & SEAMLESS TIME-LOOP PORTAL
           ===================================================================== */}
       <div
-        id="unwritten-chapters-block"
-        className="relative z-10 min-h-[95vh] w-full flex flex-col items-center justify-between px-8 pt-20 pb-20"
+        id="time-loop-block"
+        className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-8 pt-24 pb-20"
       >
-        {/* Unwritten Chapters · Volume 02 Cards */}
-        <div className="w-full max-w-[980px] mx-auto">
-          <div className="text-center mb-10">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 font-mono text-[10px] tracking-[0.22em] text-white uppercase shadow-sm">
-              <Compass className="w-3.5 h-3.5" /> {horizon.unwrittenTitle}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-6">
-            {horizon.promises.map((item) => (
-              <div
-                key={item.code}
-                className="unwritten-card rounded-[4px] paper-cotton border border-[#DFD8C8] p-7 shadow-papercraft transition-transform duration-300 hover:-translate-y-1.5"
-              >
-                <span className="font-mono text-[10.5px] tracking-[0.18em] text-[#9E4936] font-semibold">
-                  CHAPTER {item.code}
-                </span>
-                <h3 className="font-[var(--font-display)] text-[24px] text-[#1C1B19] mt-2 leading-tight">
-                  {item.title}
-                </h3>
-                <p className="font-[var(--font-serif)] text-[14.5px] leading-[1.68] text-[#514E48] mt-3">
-                  {item.note}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ACT 4: POETIC TIME-LOOP PORTAL */}
-        <div className="mt-24 text-center max-w-[660px] mx-auto">
+        <div className="text-center max-w-[640px] mx-auto">
           <p className="font-mono text-[10px] tracking-[0.26em] text-white/85 uppercase">
             {timeLoop.eyebrow}
           </p>
-          <p className="font-[var(--font-display)] italic text-[28px] xl:text-[32px] leading-[1.35] text-white mt-4 drop-shadow-[0_2px_18px_rgba(12,24,36,0.45)]">
+          <p className="font-display italic text-[28px] xl:text-[32px] leading-[1.35] text-white mt-4 drop-shadow-[0_2px_18px_rgba(12,24,36,0.45)]">
             {timeLoop.quote}
           </p>
 
-          <div className="mt-9 flex flex-col items-center gap-4">
+          <div className="mt-9 flex flex-col items-center">
             <button
               type="button"
               onClick={onTriggerTimeLoop}
@@ -445,16 +481,12 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
               <RotateCcw className="w-4 h-4 transition-transform duration-500 group-hover:-rotate-180" />
               <span>{timeLoop.buttonLabel}</span>
             </button>
-
-            <p className="font-[var(--font-serif)] italic text-[14px] text-white/82">
-              {timeLoop.scrollHint}
-            </p>
           </div>
         </div>
-
-        {/* Auto-Loop Scroll Sentinel */}
-        <div ref={loopSentinelRef} className="w-full h-[14vh]" aria-hidden="true" />
       </div>
+
+      {/* Generous Ocean Horizon Runway before Auto-Loop triggers (gives plenty of time to read) */}
+      <div ref={loopSentinelRef} className="relative z-10 w-full h-[85vh]" aria-hidden="true" />
 
       {/* =====================================================================
           2-SHEET ENVELOPE MODAL:
@@ -560,15 +592,15 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                   </div>
                 </div>
 
-                <h3 className="font-[var(--font-display)] text-[34px] leading-[1.2] text-[#1C1B19]">
+                <h3 className="font-display text-[34px] leading-[1.2] text-[#1C1B19]">
                   {feelingLetter.title}
                 </h3>
                 <div className="w-16 h-[1px] bg-[#CFC5B2] my-5" />
 
-                <p className="font-[var(--font-display)] italic text-[21px] text-[#1C1B19] mb-4">
+                <p className="font-display italic text-[21px] text-[#1C1B19] mb-4">
                   {feelingLetter.salutation}
                 </p>
-                <div className="space-y-4 font-[var(--font-serif)] text-[16.5px] leading-[1.82] text-[#3B3833]">
+                <div className="space-y-4 font-serif text-[16.5px] leading-[1.82] text-[#3B3833]">
                   {feelingLetter.paragraphs.map((para, idx) => (
                     <p key={idx}>{para}</p>
                   ))}
@@ -583,7 +615,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                         soundEngine.playPaperTap();
                         setPsRevealed(true);
                       }}
-                      className="inline-flex items-center gap-2 font-[var(--font-script)] font-bold text-[20px] text-[#9E4936] hover:text-[#782E1F] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 font-script font-bold text-[20px] text-[#9E4936] hover:text-[#782E1F] transition-colors cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4" />
                       <span className="underline underline-offset-4 decoration-dotted">
@@ -591,7 +623,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                       </span>
                     </button>
                   ) : (
-                    <p className="font-[var(--font-script)] font-bold text-[21px] leading-relaxed text-[#2A2926] bg-[#F2E5AE]/40 border border-[#DFCE87]/70 rounded-[4px] px-4 py-3">
+                    <p className="font-script font-bold text-[21px] leading-relaxed text-[#2A2926] bg-[#F2E5AE]/40 border border-[#DFCE87]/70 rounded-[4px] px-4 py-3">
                       {feelingLetter.secretPsText}
                     </p>
                   )}
@@ -599,10 +631,10 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
 
                 <div className="mt-8 flex items-end justify-between gap-6">
                   <div>
-                    <p className="font-[var(--font-serif)] italic text-[15px] text-[#5F5D57]">
+                    <p className="font-serif italic text-[15px] text-[#5F5D57]">
                       {feelingLetter.signOff}
                     </p>
-                    <span className="font-[var(--font-signature)] text-[58px] leading-none text-[#1C1B19] block mt-1">
+                    <span className="font-signature text-[58px] leading-none text-[#1C1B19] block mt-1">
                       {feelingLetter.signature}
                     </span>
                   </div>
@@ -645,7 +677,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                         <p className="font-mono text-[9px] tracking-[0.2em] text-[#E4C28D] uppercase">
                           {dinnerInvitation.insertBadge}
                         </p>
-                        <p className="font-[var(--font-display)] italic text-[20px] text-[#FAF3E6] mt-1 leading-snug">
+                        <p className="font-display italic text-[20px] text-[#FAF3E6] mt-1 leading-snug">
                           {dinnerInvitation.insertTitle}
                         </p>
                         <p className="font-mono text-[10.5px] tracking-[0.12em] text-[#D7C6B0] mt-1.5">
@@ -690,7 +722,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                       <Sparkles className="w-3 h-3 text-[#F0C4CE]" />
                       {dinnerInvitation.eyebrow}
                     </span>
-                    <span className="px-3 py-1 rounded-[3px] bg-[#16120F]/70 backdrop-blur-sm border border-white/15 font-[var(--font-serif)] italic text-[13px] text-[#EFE5D5]">
+                    <span className="px-3 py-1 rounded-[3px] bg-[#16120F]/70 backdrop-blur-sm border border-white/15 font-serif italic text-[13px] text-[#EFE5D5]">
                       {dinnerInvitation.meaningNote}
                     </span>
                   </div>
@@ -701,7 +733,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                       <p className="font-mono text-[10px] tracking-[0.26em] text-[#E4C28D] uppercase">
                         {dinnerInvitation.restaurantSubtitle}
                       </p>
-                      <h3 className="font-[var(--font-display)] text-[40px] leading-[1.05] text-[#FBF5EA] mt-1 tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+                      <h3 className="font-display text-[40px] leading-[1.05] text-[#FBF5EA] mt-1 tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
                         {dinnerInvitation.restaurantName}
                       </h3>
                     </div>
@@ -709,7 +741,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                       <p className="font-mono text-[9.5px] tracking-[0.18em] text-[#D7C7B2] uppercase">
                         FOR TUADI & ADE
                       </p>
-                      <p className="font-[var(--font-serif)] italic text-[15px] text-[#F2D3D9] mt-0.5">
+                      <p className="font-serif italic text-[15px] text-[#F2D3D9] mt-0.5">
                         {dinnerInvitation.dayDate} · {dinnerInvitation.time}
                       </p>
                     </div>
@@ -720,10 +752,10 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                 <div className="px-8 pb-9 pt-4">
                   {/* Headline & Warm Intro */}
                   <div className="max-w-[680px]">
-                    <h4 className="font-[var(--font-display)] italic text-[27px] leading-[1.25] text-[#FAF3E6]">
+                    <h4 className="font-display italic text-[27px] leading-[1.25] text-[#FAF3E6]">
                       {dinnerInvitation.headline}
                     </h4>
-                    <p className="font-[var(--font-serif)] text-[15.5px] leading-[1.76] text-[#D8CCBA] mt-2.5">
+                    <p className="font-serif text-[15.5px] leading-[1.76] text-[#D8CCBA] mt-2.5">
                       {dinnerInvitation.intro}
                     </p>
                   </div>
@@ -747,7 +779,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                           <p className="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.18em] text-[#7D766A] uppercase">
                             <Calendar className="w-3 h-3 text-[#9E4936]" /> Hari & Tanggal
                           </p>
-                          <p className="font-[var(--font-display)] text-[20px] text-[#1C1B19] mt-1 leading-tight">
+                          <p className="font-display text-[20px] text-[#1C1B19] mt-1 leading-tight">
                             {dinnerInvitation.dayDate}
                           </p>
                         </div>
@@ -755,7 +787,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                           <p className="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.18em] text-[#7D766A] uppercase">
                             <Clock className="w-3 h-3 text-[#9E4936]" /> Jam Dinner
                           </p>
-                          <p className="font-[var(--font-display)] text-[20px] text-[#1C1B19] mt-1 leading-tight">
+                          <p className="font-display text-[20px] text-[#1C1B19] mt-1 leading-tight">
                             {dinnerInvitation.time}
                           </p>
                         </div>
@@ -766,10 +798,10 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                         <p className="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.18em] text-[#7D766A] uppercase">
                           <MapPin className="w-3 h-3 text-[#9E4936]" /> Lokasi Resto
                         </p>
-                        <p className="font-[var(--font-display)] text-[18px] text-[#1C1B19] mt-1">
+                        <p className="font-display text-[18px] text-[#1C1B19] mt-1">
                           {dinnerInvitation.restaurantName} l Japanese Dining
                         </p>
-                        <p className="font-[var(--font-serif)] text-[14px] leading-relaxed text-[#524E47] mt-0.5">
+                        <p className="font-serif text-[14px] leading-relaxed text-[#524E47] mt-0.5">
                           {dinnerInvitation.address}
                         </p>
                         <div className="mt-3 flex flex-wrap items-center gap-2.5">
@@ -799,7 +831,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                             <p className="font-mono text-[9px] tracking-[0.2em] text-[#9B5263] uppercase font-semibold">
                               DRESS CODE
                             </p>
-                            <p className="font-[var(--font-display)] text-[20px] text-[#1E1C19] mt-0.5">
+                            <p className="font-display text-[20px] text-[#1E1C19] mt-0.5">
                               {dinnerInvitation.dressCodeTitle}
                             </p>
                           </div>
@@ -824,37 +856,29 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                           </div>
                         </div>
 
-                        <p className="font-[var(--font-serif)] text-[13.5px] leading-[1.6] text-[#4C4245] mt-2.5">
+                        <p className="font-serif text-[13.5px] leading-[1.6] text-[#4C4245] mt-2.5">
                           {dinnerInvitation.dressCodeNote}
                         </p>
                       </div>
-
-                      {/* Pickup Assurance Note */}
-                      <p className="font-[var(--font-script)] font-bold text-[19px] leading-snug text-[#3B342D] mt-4">
-                        “{dinnerInvitation.pickupNote}”
-                      </p>
                     </div>
 
-                    {/* RIGHT: TWO CURATED EDITORIAL PHOTO PRINTS FROM YUME 夢 */}
+                    {/* RIGHT: TWO CURATED EDITORIAL PHOTO PRINTS FROM YUME 夢 (Clean, no captions) */}
                     <div className="flex flex-col gap-5">
                       {dinnerInvitation.galleryPhotos.map((photo, idx) => (
-                        <figure
+                        <div
                           key={photo.src}
-                          className={`paper-cotton p-2.5 pb-4 rounded-[2px] border border-[#DDD4C2] shadow-[0_14px_30px_rgba(0,0,0,0.42)] transition-transform duration-300 hover:rotate-0 ${
+                          className={`paper-cotton p-2.5 rounded-[2px] border border-[#DDD4C2] shadow-[0_14px_30px_rgba(0,0,0,0.42)] transition-transform duration-300 hover:rotate-0 ${
                             idx === 0 ? '-rotate-[1.4deg]' : 'rotate-[1.2deg]'
                           }`}
                         >
-                          <div className="w-full h-[186px] overflow-hidden bg-[#1E1A17]">
+                          <div className="w-full h-[206px] overflow-hidden bg-[#1E1A17]">
                             <img
                               src={photo.src}
-                              alt={photo.caption}
+                              alt={photo.alt}
                               className="w-full h-full object-cover"
                             />
                           </div>
-                          <figcaption className="font-[var(--font-script)] text-[16px] text-[#3F3A34] mt-2.5 px-1 text-center leading-snug">
-                            {photo.caption}
-                          </figcaption>
-                        </figure>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -881,7 +905,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                       </button>
                     ) : (
                       <div className="inline-flex items-center gap-3.5 animate-fadeIn">
-                        <span className="font-[var(--font-serif)] italic text-[14.5px] text-[#F1CFD6]">
+                        <span className="font-serif italic text-[14.5px] text-[#F1CFD6]">
                           Sampai ketemu Senin malam, De!
                         </span>
                         <div className="-rotate-[2deg] px-4 py-2 rounded-[3px] border border-[#E8C894]/70 bg-[#27201A] text-center shadow-md">

@@ -65,7 +65,7 @@ export const DetailModals: React.FC<DetailModalsProps> = ({
               </div>
               <div className="mt-4 flex items-end justify-between gap-3">
                 <div>
-                  <p className="font-[var(--font-script)] text-[24px] text-[#1C1B19] leading-none">
+                  <p className="font-script text-[24px] text-[#1C1B19] leading-none">
                     {polaroid.caption}
                   </p>
                   <p className="font-mono text-[10px] text-[#8E8B83] mt-1.5">
@@ -94,12 +94,12 @@ export const DetailModals: React.FC<DetailModalsProps> = ({
                 <p className="font-mono text-[10px] tracking-[0.16em] text-[#B84A39] uppercase">
                   CATATAN DI BALIK FOTO
                 </p>
-                <p className="font-[var(--font-display)] text-[22px] text-[#1C1B19] mt-2">
+                <p className="font-display text-[22px] text-[#1C1B19] mt-2">
                   {polaroid.location}
                 </p>
                 <p className="font-mono text-[11px] text-[#8E8B83] mt-0.5">{polaroid.date}</p>
                 <div className="w-12 h-[1px] bg-[#D6D1C5] my-5" />
-                <p className="font-[var(--font-script)] text-[24px] leading-relaxed text-[#2A2926]">
+                <p className="font-script text-[24px] leading-relaxed text-[#2A2926]">
                   “{polaroid.backNote}”
                 </p>
               </div>
@@ -127,7 +127,7 @@ export const DetailModals: React.FC<DetailModalsProps> = ({
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1A82FF]/10 text-[#1A82FF] font-mono text-[10px] font-semibold">
                   <MapPin className="w-3 h-3" /> {pin.count} FOTO TERSEMAT
                 </span>
-                <h3 className="font-[var(--font-display)] text-[28px] text-[#1C1B19] mt-2 leading-tight">
+                <h3 className="font-display text-[28px] text-[#1C1B19] mt-2 leading-tight">
                   {pin.label}
                 </h3>
                 <p className="font-mono text-[10px] text-[#8E8B83] mt-1 flex items-center gap-2">
@@ -159,7 +159,7 @@ export const DetailModals: React.FC<DetailModalsProps> = ({
               ))}
             </div>
 
-            <p className="font-[var(--font-serif)] text-[15px] leading-relaxed text-[#5F5D57] mt-5 bg-[#F9F9F5]/90 p-4 rounded-[10px] border border-[#EAE6DC]">
+            <p className="font-serif text-[15px] leading-relaxed text-[#5F5D57] mt-5 bg-[#F9F9F5]/90 p-4 rounded-[10px] border border-[#EAE6DC]">
               {pin.story}
             </p>
           </div>
@@ -191,21 +191,17 @@ export const DetailModals: React.FC<DetailModalsProps> = ({
           </div>
 
           <div className="p-6">
-            <p className="font-[var(--font-serif)] text-[15px] text-[#5F5D57] leading-relaxed">
+            <p className="font-serif text-[15px] text-[#5F5D57] leading-relaxed">
               {folder.summary}
             </p>
             <div className="grid grid-cols-3 gap-3 mt-5">
               {folder.photos.map((ph, i) => (
-                <div key={i} className="bg-white p-2 pb-3 rounded-[4px] shadow-sm border border-[#E8E4DA]">
+                <div key={i} className="bg-white p-1.5 rounded-[4px] shadow-sm border border-[#E8E4DA]">
                   <img
                     src={ph.src}
                     alt={ph.caption}
                     className="w-full aspect-square object-cover rounded-[2px]"
                   />
-                  <p className="font-[var(--font-script)] text-[14px] text-[#2A2926] mt-1.5 leading-tight">
-                    {ph.caption}
-                  </p>
-                  <p className="font-mono text-[9px] text-[#8E8B83] mt-0.5">{ph.date}</p>
                 </div>
               ))}
             </div>

@@ -185,16 +185,13 @@ export const BaliSpreadMapCard: React.FC<{ className?: string }> = ({ className 
             <path d="M27 15 L30.5 30 L27 45 L23.5 30 Z" fill="#B84A39" />
             <path d="M12 30 L27 27.5 L42 30 L27 32.5 Z" fill="#A08E70" />
           </svg>
-          <p className="font-[var(--font-display)] text-[12px] text-[#1C1B19] tracking-wide leading-tight">
+          <p className="font-display text-[12px] text-[#1C1B19] tracking-wide leading-tight">
             PETA PULAU BALI
           </p>
           <p className="font-mono text-[8.5px] text-[#8A775A] leading-snug mt-1">
             8.4095° LS
             <br />
             115.1889° BT
-          </p>
-          <p className="font-[var(--font-script)] text-[12px] text-[#5A4A33] mt-1 leading-none">
-            “yang penting Ade aman”
           </p>
         </div>
       </div>
@@ -265,7 +262,8 @@ export const PolaroidCard: React.FC<{
   showTape?: boolean;
   className?: string;
   compact?: boolean;
-}> = ({ item, onSelect, showTape = true, className = '', compact = false }) => (
+  hideCaption?: boolean;
+}> = ({ item, onSelect, showTape = true, className = '', compact = false, hideCaption = false }) => (
   <button
     type="button"
     onClick={() => onSelect?.(item)}
@@ -275,7 +273,13 @@ export const PolaroidCard: React.FC<{
   >
     <div
       className={`relative bg-[#FDFCFA] rounded-[3px] shadow-polaroid shadow-polaroid-lift transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:ring-2 group-focus-visible:ring-[#B84A39] ${
-        compact ? 'p-1.5 pb-6' : 'p-2 pb-8'
+        hideCaption
+          ? compact
+            ? 'p-1.5 pb-4'
+            : 'p-2 pb-5'
+          : compact
+            ? 'p-1.5 pb-6'
+            : 'p-2 pb-8'
       }`}
     >
       {showTape && (
@@ -292,13 +296,15 @@ export const PolaroidCard: React.FC<{
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
       </div>
-      <p
-        className={`font-[var(--font-script)] text-[#2A2926] leading-tight truncate mt-1.5 px-0.5 ${
-          compact ? 'text-[13px]' : 'text-[15px]'
-        }`}
-      >
-        {item.caption}
-      </p>
+      {!hideCaption && (
+        <p
+          className={`font-script text-[#2A2926] leading-tight truncate mt-1.5 px-0.5 ${
+            compact ? 'text-[13px]' : 'text-[15px]'
+          }`}
+        >
+          {item.caption}
+        </p>
+      )}
     </div>
   </button>
 );

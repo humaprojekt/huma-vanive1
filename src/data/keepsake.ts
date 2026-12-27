@@ -11,14 +11,7 @@ import { cldDinner, cldPhoto, cldVideo } from '../lib/cloudinary';
 export interface MilestoneNode {
   year: string;
   label: string;
-  sublabel: string;
   accent?: boolean;
-}
-
-export interface UnwrittenPromise {
-  code: string;
-  title: string;
-  note: string;
 }
 
 export interface FilmFrame {
@@ -52,12 +45,11 @@ export interface DinnerInvitation {
   dressCodeTitle: string;
   dressCodeNote: string;
   dressCodeSwatches: { label: string; hex: string }[];
-  pickupNote: string;
   confirmButtonLabel: string;
   confirmedStampTop: string;
   confirmedStampBottom: string;
   heroPhoto: string;
-  galleryPhotos: { src: string; caption: string }[];
+  galleryPhotos: { src: string; alt: string }[];
 }
 
 export const KEEPSAKE_DATA = {
@@ -71,9 +63,8 @@ export const KEEPSAKE_DATA = {
     plaqueSubtitle: 'TUADI & ADE · VOLUME 01',
     plaqueDate: 'SEJAK 30 NOV 2025',
     closedPrompt: 'klik pita atau kotak ini buat buka',
-    closedSubPrompt: 'nyalain suaranya ya biar makin kerasa suasananya',
     loopWhisper: 'Putaran ke-{n} · mau diulang berapa kali pun, tetap seru sama kamu.',
-    openHint: 'klik barang di dalam kotak, atau scroll pelan ke bawah buat buka bukunya ↓',
+    openHint: 'klik isi kotak, atau scroll ke bawah ↓',
     openBookCta: 'Buka Bukunya',
 
     /** Taped keepsakes inside the open wooden lid */
@@ -94,27 +85,24 @@ export const KEEPSAKE_DATA = {
       ],
       signature: 'Tuadi',
     },
-
-    /** Antique key tag inside the box */
-    keyTooltip: 'Langsung lompat ke surat perasaan di akhir',
   },
 
   /** ACT 1 BRIDGE: "HOW FAR WE'VE BEEN" MILESTONE RIBBON */
   milestones: {
     eyebrow: 'HOW FAR WE’VE BEEN · SEJAUH INI BARENG',
-    headline: 'Dari satu ruang OSIS, sempat lost contact 4 tahun, sampe akhirnya bisa jalan bareng sejauh ini.',
+    headline: 'Dari ruang OSIS sampai sejauh ini bareng.',
     stats: [
-      { key: 'days', label: 'HARI RESMI BARENG', fallbackValue: '365+' },
-      { key: 'places', label: 'MOMEN & TEMPAT', value: '8+' },
-      { key: 'cups', label: 'HUTANG KOPI & ICIP-ICIP', value: '∞' },
-      { key: 'chapters', label: 'BAB TERSIMPAN', value: '04' },
+      { key: 'days', label: 'HARI BARENG', fallbackValue: '365+' },
+      { key: 'places', label: 'JEJAK TEMPAT', value: '8+' },
+      { key: 'cups', label: 'KOPI & ICIP', value: '∞' },
+      { key: 'chapters', label: 'BAB CERITA', value: '04' },
     ],
     timeline: [
-      { year: 'MASA SMK', label: 'Ketua & Sekretaris', sublabel: 'Satu OSIS, tapi aku telat sadar kalo suka kamu' },
-      { year: '4 THN KULIAH', label: 'Hayam Wuruk', sublabel: 'Ketemu sekali di Ayam Taliwang, say hi, selfie, udah' },
-      { year: 'WISUDA', label: 'Salah Paham Lucu', sublabel: 'Photoshoot pake baju casual, lupa bawa toga' },
-      { year: '30 NOV 2025', label: 'Resmi Jadian', sublabel: 'Setelah 3 sampai 5 bulan serius berjuang', accent: true },
-      { year: '∞', label: 'Unlimited Journey', sublabel: 'Masih banyak hal seru yang pengen kita lakuin bareng', accent: true },
+      { year: 'MASA SMK', label: 'Ketua & Sekretaris' },
+      { year: '4 THN KULIAH', label: 'Hayam Wuruk' },
+      { year: 'WISUDA', label: 'Salah Kostum' },
+      { year: '30 NOV 2025', label: 'Resmi Jadian', accent: true },
+      { year: '∞', label: 'Lanjut Terus', accent: true },
     ] as MilestoneNode[],
   },
 
@@ -127,7 +115,7 @@ export const KEEPSAKE_DATA = {
     replayLabel: 'Putar Ulang',
     skipToLetterLabel: 'Lanjut ke Surat Buat Ade ↓',
     endTitle: 'End of Roll 01',
-    endSubtitle: 'dan masih banyak banget momen kosong yang pengen kita isi bareng.',
+    endSubtitle: 'masih banyak momen kosong yang pengen kita isi bareng.',
     frameDurationMs: 3600,
     frames: [
       {
@@ -135,8 +123,8 @@ export const KEEPSAKE_DATA = {
         frameCode: '01A',
         src: cldPhoto('smk/smk-batik-2018'),
         dateStamp: "'18 · 10 · 16",
-        location: 'MASA SMK · KETUA & SEKRETARIS OSIS',
-        subtitle: 'Mulai dari satu sekolah dan satu OSIS, dulu telat sadar, untung akhirnya ketemu lagi.',
+        location: 'MASA SMK',
+        subtitle: 'Mulai dari satu sekolah, untung akhirnya ketemu lagi.',
         kenBurns: 'zoom-in',
       },
       {
@@ -145,8 +133,8 @@ export const KEEPSAKE_DATA = {
         src: cldPhoto('couple/vid-8509-poster'),
         videoSrc: cldVideo('couple-8509'),
         dateStamp: "'26 · 02 · 15",
-        location: 'ANTAR & BONCENG ADE',
-        subtitle: 'Bukan karena kamu nggak bisa naik motor, tapi rasa excited pas bonceng kamu tuh nggak pernah berubah.',
+        location: 'ANTAR ADE',
+        subtitle: 'Rasa excited tiap bonceng kamu nggak pernah berubah.',
         kenBurns: 'pan-right',
       },
       {
@@ -155,8 +143,8 @@ export const KEEPSAKE_DATA = {
         src: cldPhoto('story/video-01-poster'),
         videoSrc: cldVideo('memory-clip-01'),
         dateStamp: "'26 · 07 · 07",
-        location: 'PHOTOGRAPHER × PROGRAMMER',
-        subtitle: 'Satunya pake rasa di balik kamera, satunya pake logika. Beda banget, tapi kita berhasil bareng.',
+        location: 'RASA × LOGIKA',
+        subtitle: 'Satunya pake rasa, satunya pake logika.',
         kenBurns: 'zoom-out',
       },
       {
@@ -164,8 +152,8 @@ export const KEEPSAKE_DATA = {
         frameCode: '04A',
         src: cldPhoto('food/durian-couple'),
         dateStamp: "'26 · MISI MAKAN",
-        location: 'ICIP-ICIP & POKCOY REBUS',
-        subtitle: 'Apa pun yang Ade pengen makan nggak bakal pernah aku tolak. Dari pokcoy rebus sampe durian.',
+        location: 'ICIP-ICIP',
+        subtitle: 'Dari pokcoy rebus sampe durian, pantang ditolak.',
         kenBurns: 'pan-left',
       },
       {
@@ -174,8 +162,8 @@ export const KEEPSAKE_DATA = {
         src: cldPhoto('animals/vid-1104-poster'),
         videoSrc: cldVideo('animals-1104'),
         dateStamp: "'26 · BOBO & PAWS",
-        location: 'TIM ANJING × TIM KUCING',
-        subtitle: 'Seumur hidup cuma pernah punya anjing, sampe pacaran sama Ade baru ngerasain punya Bobo.',
+        location: 'BOBO & PAWS',
+        subtitle: 'Dari tim anjing, akhirnya ngerasain punya Bobo.',
         kenBurns: 'zoom-in',
       },
       {
@@ -185,7 +173,7 @@ export const KEEPSAKE_DATA = {
         videoSrc: cldVideo('couple-8238'),
         dateStamp: "'26 · UNTUK ADE",
         location: 'BUNGA BUAT ADE',
-        subtitle: 'Bunga di telinga buat Ade yang suka banget sama bunga. Makasih udah jalan sejauh ini bareng aku.',
+        subtitle: 'Bunga buat Ade yang suka banget sama bunga.',
         kenBurns: 'zoom-out',
       },
     ] as FilmFrame[],
@@ -195,8 +183,6 @@ export const KEEPSAKE_DATA = {
   horizon: {
     eyebrow: 'UNLIMITED JOURNEY · NEXT CHAPTER',
     headline: 'Sejauh ini udah seru banget, tapi perjalanan kita masih panjang.',
-    subheadline:
-      'Sengaja aku taruh surat ini di tengah padang bunga, karena aku tau kamu suka banget sama bunga. Semua yang di kotak tadi baru awal, masih banyak hari yang pengen aku lewatin bareng kamu.',
 
     /** Floating Wax-Sealed Envelope */
     envelope: {
@@ -204,35 +190,9 @@ export const KEEPSAKE_DATA = {
       subTitle: 'SEBUAH SURAT KECIL DARI TUADI',
       waxInitials: 'T & A',
       bottomLine1: 'VOLUME 02 · UNWRITTEN CHAPTERS',
-      bottomLine2: 'klik segel lilin atau tulisan di bawah buat buka isi amplopnya',
+      bottomLine2: 'klik amplop atau segel lilin buat buka suratnya',
+      openedBottomLine: 'klik amplop atau kertas surat buat baca lagi',
     },
-
-    /** Clickable words at the end of the experience */
-    clickableWords: {
-      lead: 'Ada beberapa hal yang pengen aku sampaikan langsung ke kamu.',
-      triggerText: 'Klik di sini buat baca perasaanku ke kamu',
-      openedTriggerText: 'Baca lagi surat dariku',
-    },
-
-    /** Unwritten future promises / next adventures */
-    unwrittenTitle: 'VOLUME 02 · HAL-HAL YANG PENGEN TERUS KITA LAKUIN',
-    promises: [
-      {
-        code: '01',
-        title: 'Tetep Jadi Tukang Boncengmu',
-        note: 'Bukan karena kamu nggak bisa naik motor, tapi nemenin kamu ngejob, mastiin kamu aman di jalan, dan rasa excited tiap bonceng kamu nggak bakal berubah.',
-      },
-      {
-        code: '02',
-        title: 'Janji Soal Makanan Ade',
-        note: 'Semoga aku selalu dikasih kekuatan, rezeki, dan kesehatan biar selalu sigap nurutin apa pun yang Ade pengen icip, dari pokcoy rebus sampe apa pun itu.',
-      },
-      {
-        code: '∞',
-        title: 'Unlimited Journey',
-        note: 'Isi kepala kita boleh beda jauh, tapi ke mana pun nanti kita melangkah, aku pengen tetep tumbuh dan jalan bareng kamu.',
-      },
-    ] as UnwrittenPromise[],
   },
 
   /**
@@ -250,7 +210,7 @@ export const KEEPSAKE_DATA = {
       'Aku tau ini agak telat dari tanggal 30 November kita, tapi aku tetep pengen bikin sesuatu yang beneran nyimpen cerita kita dan nunjukin gimana perasaanku ke kamu. Makasih ya udah mau jalan sejauh ini bareng aku.',
       'Kalo dipikir-pikir lucu banget perjalanan kita. Dari jaman SMK jadi ketua OSIS dan sekretaris yang waktu itu aku telat sadar kalo suka kamu, sempat 4 tahun nggak ada kabar dan cuma ketemu sekali di Ayam Taliwang Hayam Wuruk, sampe salah paham photoshoot wisuda pake baju casual tanpa toga. Dari yang awalnya cuma pengen balas hutang kopi, eh malah beneran serius berjuang 3 sampai 5 bulan biar bisa sama kamu.',
       'Kita tuh sebenernya beda banget. Kamu fotografer yang kerja pake rasa, aku programmer yang kerjanya pake logika. Kamu suka kucing dan suka banget sama bunga, sementara aku seumur hidup cuma tau anjing sampe akhirnya ada Bobo di rumah. Kamu susah makan tapi seneng icip-icip, sampe pokcoy rebus aja jadi momen yang paling kuinget. Tapi anehnya, semua perbedaan itu nggak pernah jadi masalah, malah bikin semuanya terasa manis.',
-      'Satu hal yang selalu aku minta ke Tuhan, semoga aku selalu dikasih kesehatan, kekuatan, dan kemakmuran biar bisa terus jaga kamu, nemenin kamu ngejob dengan aman di jalan, dan selalu sigap kasih kamu makanan yang layak tanpa pernah nolak permintaanmu. Makasih udah sabar, udah mau tumbuh bareng, dan udah selalu bikin hari-hariku lebih hangat. Yuk kita lanjutin perjalanan kita ke depan, pelan-pelan aja, yang penting bareng terus.',
+      'Satu hal yang selalu aku minta ke Tuhan, semoga aku selalu dikasih kesehatan, kekuatan, dan kemakmuran biar bisa terus jaga kamu, nemenin kamu ngejob dengan aman di jalan, dan selalu sigap kasih kamu makanan yang layak tanpa pernah nolak permintaanmu. Makasih udah sabar, udah mau tumbuh bareng, dan udah selalu bikin hari-hariku lebih hangat. Yuk kita lanjutin perjalanan kita ke depan, yang penting bareng terus.',
       'Oh iya De, aku juga udah siapin satu malam khusus buat kita berdua biar bisa makan bareng dengan tenang dan rayain perjalanan kita sejauh ini. Buka kartu kecil di bawah ini ya, jadwalnya udah aku kunciin buat kamu.',
     ],
     secretPsPrompt: 'ada catatan tambahan dikit di bawah (klik buat buka)',
@@ -276,9 +236,9 @@ export const KEEPSAKE_DATA = {
     restaurantName: 'YUME 夢',
     restaurantSubtitle: 'Japanese Dining · Renon, Denpasar',
     meaningNote: 'Yume (夢) artinya mimpi',
-    headline: 'Jadwal Ngedate Kita: Senin Malam di YUME 夢',
+    headline: 'Jadwal Ngedate Kita',
     intro:
-      'Nama tempatnya Yume, artinya mimpi. Tempatnya tenang, lampunya hangat, dan makanannya enak banget buat kita icip-icip bareng pelan-pelan. Kamu nggak perlu mikirin apa-apa lagi, tinggal siap-siap aja buat hari Senin nanti.',
+      'Tempatnya tenang, lampunya hangat, dan makanannya enak buat kita icip-icip pelan-pelan. Kamu nggak perlu mikirin apa-apa lagi, tinggal siap-siap aja buat Senin malam nanti.',
     dayDate: 'Senin, 28 Desember',
     time: '19.00 WITA',
     address: 'Jl. Cok Agung Tresna No. 106, Panjer, Renon, Denpasar',
@@ -292,8 +252,6 @@ export const KEEPSAKE_DATA = {
       { label: 'Ivory White', hex: '#FAF6EE' },
       { label: 'Soft Blush Pink', hex: '#F0C4CE' },
     ],
-    pickupNote:
-      'Tenang, nanti aku yang jemput kayak biasa. Sampai ketemu Senin jam 7 malem ya, De.',
     confirmButtonLabel: 'Siap, sampai ketemu Senin',
     confirmedStampTop: 'LOCKED IN · OUR DATE',
     confirmedStampBottom: 'SENIN 28 DES · 19.00 WITA',
@@ -301,11 +259,11 @@ export const KEEPSAKE_DATA = {
     galleryPhotos: [
       {
         src: cldDinner('yume-platter', 900),
-        caption: 'sashimi & bunga kecil buat kita icip berdua',
+        alt: 'Platter sashimi dan sushi YUME dengan hiasan bunga kecil',
       },
       {
         src: cldDinner('yume-table', 900),
-        caption: 'meja kayu hangat & ocha dingin di YUME 夢',
+        alt: 'Detail meja kayu berukir YUME dan ocha dingin',
       },
     ],
   } as DinnerInvitation,
@@ -315,7 +273,6 @@ export const KEEPSAKE_DATA = {
     eyebrow: 'TIME LOOP · BALIK KE AWAL',
     quote: '“Cerita kita nggak berhenti di sini. Ini cuma tutup kotak sementara, sebelum kita mulai lagi dari awal.”',
     buttonLabel: 'TUTUP KOTAK & MULAI LAGI DARI AWAL',
-    scrollHint: 'atau scroll terus ke bawah buat nutup kotaknya otomatis ↓',
     rewindingLabel: 'Nyimpen kenangan balik ke dalam kotak...',
   },
 };
