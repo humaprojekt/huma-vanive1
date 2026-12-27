@@ -88,5 +88,8 @@ export const cldCraft = (path: string, width = 1400) =>
 export const cldAtmosphere = (path: string, width = 1600) =>
   cloudinaryImage(path.startsWith('atmosphere/') ? path : `atmosphere/${path}`, { width });
 
+export const cldDinner = (path: string, width = 1200) =>
+  cloudinaryImage(path.startsWith('dinner/') ? path : `dinner/${path}`, { width });
+
 export const cldVideo = (path: string, width = 960) =>
   cloudinaryVideo(path.startsWith('videos/') ? path : `videos/${path}`, { width });

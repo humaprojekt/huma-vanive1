@@ -6,7 +6,7 @@
  * frame film 35mm, atau isi surat perasaan di akhir web.
  */
 
-import { cldPhoto, cldVideo } from '../lib/cloudinary';
+import { cldDinner, cldPhoto, cldVideo } from '../lib/cloudinary';
 
 export interface MilestoneNode {
   year: string;
@@ -31,6 +31,33 @@ export interface FilmFrame {
   location: string;
   subtitle: string;
   kenBurns: 'zoom-in' | 'pan-right' | 'zoom-out' | 'pan-left';
+}
+
+export interface DinnerInvitation {
+  insertBadge: string;
+  insertTitle: string;
+  insertLead: string;
+  insertCta: string;
+  eyebrow: string;
+  restaurantName: string;
+  restaurantSubtitle: string;
+  meaningNote: string;
+  headline: string;
+  intro: string;
+  dayDate: string;
+  time: string;
+  address: string;
+  mapsUrl: string;
+  menuUrl: string;
+  dressCodeTitle: string;
+  dressCodeNote: string;
+  dressCodeSwatches: { label: string; hex: string }[];
+  pickupNote: string;
+  confirmButtonLabel: string;
+  confirmedStampTop: string;
+  confirmedStampBottom: string;
+  heroPhoto: string;
+  galleryPhotos: { src: string; caption: string }[];
 }
 
 export const KEEPSAKE_DATA = {
@@ -177,7 +204,7 @@ export const KEEPSAKE_DATA = {
       subTitle: 'SEBUAH SURAT KECIL DARI TUADI',
       waxInitials: 'T & A',
       bottomLine1: 'VOLUME 02 · UNWRITTEN CHAPTERS',
-      bottomLine2: 'klik segel lilin atau tulisan di bawah buat baca isi suratku',
+      bottomLine2: 'klik segel lilin atau tulisan di bawah buat buka isi amplopnya',
     },
 
     /** Clickable words at the end of the experience */
@@ -224,6 +251,7 @@ export const KEEPSAKE_DATA = {
       'Kalo dipikir-pikir lucu banget perjalanan kita. Dari jaman SMK jadi ketua OSIS dan sekretaris yang waktu itu aku telat sadar kalo suka kamu, sempat 4 tahun nggak ada kabar dan cuma ketemu sekali di Ayam Taliwang Hayam Wuruk, sampe salah paham photoshoot wisuda pake baju casual tanpa toga. Dari yang awalnya cuma pengen balas hutang kopi, eh malah beneran serius berjuang 3 sampai 5 bulan biar bisa sama kamu.',
       'Kita tuh sebenernya beda banget. Kamu fotografer yang kerja pake rasa, aku programmer yang kerjanya pake logika. Kamu suka kucing dan suka banget sama bunga, sementara aku seumur hidup cuma tau anjing sampe akhirnya ada Bobo di rumah. Kamu susah makan tapi seneng icip-icip, sampe pokcoy rebus aja jadi momen yang paling kuinget. Tapi anehnya, semua perbedaan itu nggak pernah jadi masalah, malah bikin semuanya terasa manis.',
       'Satu hal yang selalu aku minta ke Tuhan, semoga aku selalu dikasih kesehatan, kekuatan, dan kemakmuran biar bisa terus jaga kamu, nemenin kamu ngejob dengan aman di jalan, dan selalu sigap kasih kamu makanan yang layak tanpa pernah nolak permintaanmu. Makasih udah sabar, udah mau tumbuh bareng, dan udah selalu bikin hari-hariku lebih hangat. Yuk kita lanjutin perjalanan kita ke depan, pelan-pelan aja, yang penting bareng terus.',
+      'Oh iya De, aku juga udah siapin satu malam khusus buat kita berdua biar bisa makan bareng dengan tenang dan rayain perjalanan kita sejauh ini. Buka kartu kecil di bawah ini ya, jadwalnya udah aku kunciin buat kamu.',
     ],
     secretPsPrompt: 'ada catatan tambahan dikit di bawah (klik buat buka)',
     secretPsText:
@@ -232,6 +260,55 @@ export const KEEPSAKE_DATA = {
     signature: 'Tuadi',
     footerStamp: 'DISIMPAN SELAMANYA · TUADI & ADE',
   },
+
+  /**
+   * ==========================================================================
+   * DINNER DATE INVITATION CARD (YUME 夢 · Japanese Dining, Denpasar)
+   * Lembar kedua di dalam amplop surat, menginformasikan jadwal ngedate.
+   * ==========================================================================
+   */
+  dinnerInvitation: {
+    insertBadge: 'KARTU SELIPAN · DI DALAM AMPLOP',
+    insertTitle: 'Ada satu jadwal yang udah aku kunciin buat kita.',
+    insertLead: 'Senin, 28 Desember · 19.00 WITA · YUME 夢',
+    insertCta: 'Buka Kartu Dinner Kita',
+    eyebrow: 'DINNER DATE · CONFIRMED',
+    restaurantName: 'YUME 夢',
+    restaurantSubtitle: 'Japanese Dining · Renon, Denpasar',
+    meaningNote: 'Yume (夢) artinya mimpi',
+    headline: 'Jadwal Ngedate Kita: Senin Malam di YUME 夢',
+    intro:
+      'Nama tempatnya Yume, artinya mimpi. Tempatnya tenang, lampunya hangat, dan makanannya enak banget buat kita icip-icip bareng pelan-pelan. Kamu nggak perlu mikirin apa-apa lagi, tinggal siap-siap aja buat hari Senin nanti.',
+    dayDate: 'Senin, 28 Desember',
+    time: '19.00 WITA',
+    address: 'Jl. Cok Agung Tresna No. 106, Panjer, Renon, Denpasar',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=YUME+Japanese+Dining+Jl.+Cok+Agung+Tresna+No.106+Denpasar+Bali',
+    menuUrl: 'https://yume-l-japanese-dining.menujoys.com/',
+    dressCodeTitle: 'Nuansa Putih / Pink',
+    dressCodeNote:
+      'Pake baju nuansa putih atau pink ya De, biar makin manis dan kompak buat foto bareng nanti.',
+    dressCodeSwatches: [
+      { label: 'Ivory White', hex: '#FAF6EE' },
+      { label: 'Soft Blush Pink', hex: '#F0C4CE' },
+    ],
+    pickupNote:
+      'Tenang, nanti aku yang jemput kayak biasa. Sampai ketemu Senin jam 7 malem ya, De.',
+    confirmButtonLabel: 'Siap, sampai ketemu Senin',
+    confirmedStampTop: 'LOCKED IN · OUR DATE',
+    confirmedStampBottom: 'SENIN 28 DES · 19.00 WITA',
+    heroPhoto: cldDinner('yume-interior', 1400),
+    galleryPhotos: [
+      {
+        src: cldDinner('yume-platter', 900),
+        caption: 'sashimi & bunga kecil buat kita icip berdua',
+      },
+      {
+        src: cldDinner('yume-table', 900),
+        caption: 'meja kayu hangat & ocha dingin di YUME 夢',
+      },
+    ],
+  } as DinnerInvitation,
 
   /** ACT 4: SEAMLESS TIME-LOOP OUTRO */
   timeLoop: {
