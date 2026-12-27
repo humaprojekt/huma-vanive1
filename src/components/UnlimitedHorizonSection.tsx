@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Compass, Feather, Infinity as InfinityIcon, RotateCcw, Sparkles, X } from 'lucide-react';
 import { KEEPSAKE_DATA } from '../data/keepsake';
 import { soundEngine } from '../lib/soundEngine';
+import { cldAtmosphere, cldCraft } from '../lib/cloudinary';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -177,12 +178,12 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
           <div
             ref={meadowLayerRef}
             className="absolute inset-0 bg-cover bg-center will-change-transform"
-            style={{ backgroundImage: "url('/media/atmosphere/meadow-blur.jpg')" }}
+            style={{ backgroundImage: `url('${cldAtmosphere('meadow-blur', 1600)}')` }}
           />
           <div
             ref={oceanLayerRef}
             className="absolute inset-0 bg-cover bg-center opacity-0 will-change-transform"
-            style={{ backgroundImage: "url('/media/atmosphere/ocean-horizon.jpg')" }}
+            style={{ backgroundImage: `url('${cldAtmosphere('ocean-horizon', 1600)}')` }}
           />
           <div
             className="absolute inset-0"
@@ -320,7 +321,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                 }`}
               >
                 <img
-                  src="/media/craft/wax-seal.jpg"
+                  src={cldCraft('wax-seal', 360)}
                   alt="Segel lilin botani"
                   className="w-full h-full object-cover rounded-full mix-blend-multiply"
                   style={{
@@ -447,7 +448,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
             <div className="flex items-center gap-4 mb-6">
               <div className="w-16 h-16 shrink-0 flex items-center justify-center">
                 <img
-                  src="/media/craft/wax-seal.jpg"
+                  src={cldCraft('wax-seal', 360)}
                   alt="Segel lilin"
                   className="w-full h-full object-cover rounded-full mix-blend-multiply"
                   style={{

@@ -1,3 +1,5 @@
+import { cldPhoto, cldThumb } from '../lib/cloudinary';
+
 export interface PolaroidItem {
   id: string;
   src: string;
@@ -38,7 +40,7 @@ export const SCRAPBOOK_DATA = {
 
   hero: {
     coverTitle: 'Kumpulan Kecil Tentang Kita',
-    coverPhoto: '/media/photos/couple/warung-sunlight.jpg',
+    coverPhoto: cldPhoto('couple/warung-sunlight'),
     coverQuote: '“sempat kelewat di SMK, akhirnya ketemu lagi sama kamu.”',
     scrollCue: 'scroll pelan-pelan aja buat buka sampulnya ↓',
     baliCard: {
@@ -60,7 +62,7 @@ export const SCRAPBOOK_DATA = {
     eyebrow: 'PROLOG',
     headline: 'Telat sadar pas jaman SMK, untung akhirnya ketemu lagi.',
     body: 'Dulu cuma ketua OSIS sama sekretaris di SMK yang sama, terus 4 tahun kuliah nggak ada kabar sama sekali. Nggak nyangka gara-gara salah paham baju wisuda dan traktiran kopi, kita bisa sejauh ini.',
-    cutoutPhoto: '/media/photos/couple/motor-ngejob.jpg',
+    cutoutPhoto: cldPhoto('couple/motor-ngejob'),
     partnerLeftNote: 'selalu excited bonceng kamu',
     partnerRightNote: 'fotografer andalanku',
     turnHint: 'balik halaman →',
@@ -79,7 +81,7 @@ export const SCRAPBOOK_DATA = {
     tornSource: 'salah paham paling manis',
     miniPolaroid: {
       id: 'ch1-table',
-      src: '/media/photos/smk/osis-smk-blazers.jpg',
+      src: cldPhoto('smk/osis-smk-blazers'),
       caption: 'foto OSIS SMK · jas biru',
       date: 'Masa SMK',
       location: 'SMK Kita',
@@ -91,7 +93,7 @@ export const SCRAPBOOK_DATA = {
     polaroids: [
       {
         id: 'ch1-p1',
-        src: '/media/photos/smk/smk-batik-2018.jpg',
+        src: cldPhoto('smk/smk-batik-2018'),
         caption: 'seragam batik SMK · 2018',
         date: '16 Okt 2018',
         location: 'Masa SMK',
@@ -101,7 +103,7 @@ export const SCRAPBOOK_DATA = {
       },
       {
         id: 'ch1-p2',
-        src: '/media/photos/smk/smk-waterfall-2019.jpg',
+        src: cldPhoto('smk/smk-waterfall-2019'),
         caption: 'syuting bareng · 2019',
         date: '10 Jun 2019',
         location: 'Air Terjun · Project SMK',
@@ -111,7 +113,7 @@ export const SCRAPBOOK_DATA = {
       },
       {
         id: 'ch1-p3',
-        src: '/media/photos/food/kopi-kenangan-ade.jpg',
+        src: cldPhoto('food/kopi-kenangan-ade'),
         caption: 'hutang kopi kenangan',
         date: 'Menuju 30 Nov 2025',
         location: 'Kopi Kenangan',
@@ -142,7 +144,7 @@ export const SCRAPBOOK_DATA = {
     leftPhotos: [
       {
         id: 'ch3-indogrosir-ade',
-        src: '/media/photos/story/indogrosir-ade.jpg',
+        src: cldPhoto('story/indogrosir-ade'),
         caption: 'gaya Ade di lorong 06A',
         date: 'Belanja Bareng',
         location: 'Indogrosir · Lorong 06A',
@@ -151,7 +153,7 @@ export const SCRAPBOOK_DATA = {
       },
       {
         id: 'ch3-indogrosir-tuadi',
-        src: '/media/photos/story/indogrosir-tuadi.jpg',
+        src: cldPhoto('story/indogrosir-tuadi'),
         caption: 'giliran Tuadi pose jempol',
         date: 'Belanja Bareng',
         location: 'Indogrosir · Lorong 06A',
@@ -177,7 +179,7 @@ export const SCRAPBOOK_DATA = {
     navTitle: 'BAB 04 · ARSIP & ANTAR NGEJOB',
     eyebrow: 'BAB 04 · ANTAR NGEJOB & ARSIP',
     cutoutNote: 'selalu excited bonceng Ade ngejob!!',
-    cutoutPhoto: '/media/photos/couple/motor-ngejob.jpg',
+    cutoutPhoto: cldPhoto('couple/motor-ngejob'),
     baliMap: {
       title: 'PETA PULAU BALI',
       coordsLine1: '8.4095° LS',
@@ -191,7 +193,7 @@ export const SCRAPBOOK_DATA = {
       {
         id: 'f1',
         filename: 'ade_di_sungai.jpg',
-        src: '/media/photos/story/ade-stream.jpg',
+        src: cldPhoto('story/ade-stream'),
         date: 'Antar Ngejob',
         location: 'Tepi Sungai Hutan Bali',
         note: 'Nemenin kamu ngejob biar nggak kecapekan di jalan dan mastiin kamu pulang selamat. Keren banget lihat kamu fokus di balik kamera.',
@@ -199,7 +201,7 @@ export const SCRAPBOOK_DATA = {
       {
         id: 'f2',
         filename: 'bunga_buat_ade.jpg',
-        src: '/media/photos/flowers/ade-lily-bouquet.jpg',
+        src: cldPhoto('flowers/ade-lily-bouquet'),
         date: 'Fakta: Suka Bunga',
         location: 'Buket Lily & Mawar',
         note: 'Fakta penting tentang Ade: dia suka banget sama bunga. Liat senyumnya pas meluk buket ini langsung bikin hati adem.',
@@ -207,7 +209,7 @@ export const SCRAPBOOK_DATA = {
       {
         id: 'f3',
         filename: 'marine_park.jpg',
-        src: '/media/photos/marine-park/ade-aquarium.jpg',
+        src: cldPhoto('marine-park/ade-aquarium'),
         date: 'Liburan Marine Park',
         location: 'Bali Safari & Marine Park',
         note: 'Foto candid kamu lagi ngeliatin akuarium dengan tenang. Salah satu foto liburan ke Marine Park yang paling bagus hasilnya.',
@@ -215,7 +217,7 @@ export const SCRAPBOOK_DATA = {
       {
         id: 'f4',
         filename: 'photobooth_mac.jpg',
-        src: '/media/photos/story/macbook-photobooth-clean.jpg',
+        src: cldPhoto('story/macbook-photobooth-clean'),
         date: 'Sela Kerja',
         location: 'MacBook & Photo Booth',
         note: 'Lagi buka laptop buat kerja, tapi deretan Photo Booth di bawah isinya foto konyol kita berdua semua.',
@@ -228,12 +230,12 @@ export const SCRAPBOOK_DATA = {
         count: 14,
         summary: 'Ade suka banget kucing, aku dari lahir cuma pernah punya anjing. Sampai pacaran sama Ade baru ngerasain punya Bobo, kucing oren yang sekarang jadi berandalan gang di rumahku. Beda lagi, tapi justru manis rasanya.',
         photos: [
-          { src: '/media/photos/animals/bobo-closeup.jpg', caption: 'Bobo si kucing oren', date: 'Berandalan Gang' },
-          { src: '/media/photos/animals/tuadi-cat-backpack.jpg', caption: 'tim anjing gendong tas kucing', date: 'Demi Bobo' },
-          { src: '/media/photos/animals/puppy-and-kitten.jpg', caption: 'anjing & kucing satu frame', date: 'Akur Banget' },
-          { src: '/media/photos/animals/dog-coffee.jpg', caption: 'melotot pengen ikut ngopi', date: 'Tim Anjing' },
-          { src: '/media/photos/animals/black-cat-scritches.jpg', caption: 'kucing item minta dielus', date: 'Kucing Jalanan' },
-          { src: '/media/photos/animals/kittens-nasi.jpg', caption: 'pengawal nasi bungkus', date: 'Gemes Banget' },
+          { src: cldPhoto('animals/bobo-closeup'), caption: 'Bobo si kucing oren', date: 'Berandalan Gang' },
+          { src: cldPhoto('animals/tuadi-cat-backpack'), caption: 'tim anjing gendong tas kucing', date: 'Demi Bobo' },
+          { src: cldPhoto('animals/puppy-and-kitten'), caption: 'anjing & kucing satu frame', date: 'Akur Banget' },
+          { src: cldPhoto('animals/dog-coffee'), caption: 'melotot pengen ikut ngopi', date: 'Tim Anjing' },
+          { src: cldPhoto('animals/black-cat-scritches'), caption: 'kucing item minta dielus', date: 'Kucing Jalanan' },
+          { src: cldPhoto('animals/kittens-nasi'), caption: 'pengawal nasi bungkus', date: 'Gemes Banget' },
         ],
       },
       {
@@ -242,12 +244,12 @@ export const SCRAPBOOK_DATA = {
         count: 24,
         summary: 'Ade tuh susah banget makan tapi doyan icip-icip, maunya nggak ketebak, harus diingetin mulu. Paling kuinget jelas pokcoy rebus! Apa pun permintaanmu soal makanan nggak bakal pernah kutolak.',
         photos: [
-          { src: '/media/photos/food/pokcoy-rebus.jpg', caption: 'legenda pokcoy rebus!', date: 'Paling Diinget' },
-          { src: '/media/photos/food/floor-plecing-couple.jpg', caption: 'lesehan makan plecing kangkung', date: 'Makan di Rumah' },
-          { src: '/media/photos/food/ade-photo-sate.jpg', caption: 'wajib foto sate dulu', date: 'Warung Sate' },
-          { src: '/media/photos/food/durian-couple.jpg', caption: 'makan durian bareng', date: 'Icip-Icip' },
-          { src: '/media/photos/food/nasi-daun-pisang.jpg', caption: 'nasi daun pisang berdua', date: 'Makan Siang' },
-          { src: '/media/photos/food/nasi-merah-matching.jpg', caption: 'nasi merah & sandal kembar', date: 'Santai Bareng' },
+          { src: cldPhoto('food/pokcoy-rebus'), caption: 'legenda pokcoy rebus!', date: 'Paling Diinget' },
+          { src: cldPhoto('food/floor-plecing-couple'), caption: 'lesehan makan plecing kangkung', date: 'Makan di Rumah' },
+          { src: cldPhoto('food/ade-photo-sate'), caption: 'wajib foto sate dulu', date: 'Warung Sate' },
+          { src: cldPhoto('food/durian-couple'), caption: 'makan durian bareng', date: 'Icip-Icip' },
+          { src: cldPhoto('food/nasi-daun-pisang'), caption: 'nasi daun pisang berdua', date: 'Makan Siang' },
+          { src: cldPhoto('food/nasi-merah-matching'), caption: 'nasi merah & sandal kembar', date: 'Santai Bareng' },
         ],
       },
     ] as ArchiveFolder[],
@@ -256,7 +258,7 @@ export const SCRAPBOOK_DATA = {
   closingPolaroids: [
     {
       id: 'cl-1',
-      src: '/media/photos/flowers/car-bouquet.jpg',
+      src: cldPhoto('flowers/car-bouquet'),
       caption: 'buket mawar di mobil',
       date: 'Bunga Buat Ade',
       location: 'Di Dalam Mobil',
@@ -265,7 +267,7 @@ export const SCRAPBOOK_DATA = {
     },
     {
       id: 'cl-2',
-      src: '/media/photos/animals/bobo-closeup.jpg',
+      src: cldPhoto('animals/bobo-closeup'),
       caption: 'bobo · berandalan gang',
       date: 'Rumah Tuadi',
       location: 'Kucing Pertama Kita',
@@ -274,7 +276,7 @@ export const SCRAPBOOK_DATA = {
     },
     {
       id: 'cl-3',
-      src: '/media/photos/food/pokcoy-rebus.jpg',
+      src: cldPhoto('food/pokcoy-rebus'),
       caption: 'paling diinget: pokcoy rebus',
       date: 'Menu Andalan',
       location: 'Meja Makan',
@@ -283,7 +285,7 @@ export const SCRAPBOOK_DATA = {
     },
     {
       id: 'cl-4',
-      src: '/media/photos/story/primakara-stage.jpg',
+      src: cldPhoto('story/primakara-stage'),
       caption: 'rasa × logika',
       date: '2026',
       location: 'Primakara University',
@@ -292,7 +294,7 @@ export const SCRAPBOOK_DATA = {
     },
     {
       id: 'cl-5',
-      src: '/media/photos/flowers/ade-christmas-bouquet.jpg',
+      src: cldPhoto('flowers/ade-christmas-bouquet'),
       caption: 'ade & buket lily',
       date: 'Suka Banget Bunga',
       location: 'Malam Natal',
@@ -301,7 +303,7 @@ export const SCRAPBOOK_DATA = {
     },
     {
       id: 'cl-6',
-      src: '/media/photos/food/floor-plecing-couple.jpg',
+      src: cldPhoto('food/floor-plecing-couple'),
       caption: 'lesehan plecing kangkung',
       date: 'Makan Bareng',
       location: 'Rumah',
@@ -322,7 +324,7 @@ export const SCRAPBOOK_DATA = {
     editionFooter: 'EDISI 01 DARI 01',
     postmarkTop: '30 NOV',
     postmarkBottom: '2025',
-    stampPhoto: '/media/photos/couple/warung-sunlight.jpg',
+    stampPhoto: cldThumb('couple/warung-sunlight', 480),
     stampCaption: 'TUADI & ADE',
     stampTooltip: 'Edisi 1 dari 1',
     addressFields: [

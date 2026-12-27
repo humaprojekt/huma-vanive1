@@ -1,3 +1,5 @@
+import { cldPhoto } from '../lib/cloudinary';
+
 export interface LyricLine {
   /** Waktu munculnya baris lirik dalam detik (mudah disesuaikan dengan MP3 asli nanti) */
   time: number;
@@ -11,9 +13,8 @@ export interface SongConfig {
   albumSide: string;
   coverArt: string;
   /**
-   * Letakkan file audio sungguhan di `public/media/audio/lagu-kita.mp3`
-   * lalu isi audioUrl: '/media/audio/lagu-kita.mp3'.
-   * Jika kosong (null), pemutar otomatis memakai mode demo hangat + animasi lirik penuh!
+   * Isi audioUrl dengan URL audio Cloudinary (misal hasil upload MP3 ke `vanive1/audio/...`)
+   * atau path lokal. Jika kosong (null), pemutar otomatis memakai mode demo hangat + animasi lirik penuh!
    */
   audioUrl: string | null;
   durationSec: number;
@@ -27,7 +28,7 @@ export const SONG_DATA: SongConfig = {
   title: 'Lagu Buat Kamu',
   artist: 'Playlist Tuadi & Ade · Track 01',
   albumSide: 'SIDE A',
-  coverArt: '/media/photos/couple/warung-sunlight.jpg',
+  coverArt: cldPhoto('couple/warung-sunlight', 800),
   audioUrl: null,
   durationSec: 64,
   lyricsEyebrow: 'LIRIK BERJALAN · PLAYLIST KITA',

@@ -6,6 +6,8 @@
  * frame film 35mm, atau isi surat perasaan di akhir web.
  */
 
+import { cldPhoto, cldVideo } from '../lib/cloudinary';
+
 export interface MilestoneNode {
   year: string;
   label: string;
@@ -104,7 +106,7 @@ export const KEEPSAKE_DATA = {
       {
         id: 'fr-01',
         frameCode: '01A',
-        src: '/media/photos/smk/smk-batik-2018.jpg',
+        src: cldPhoto('smk/smk-batik-2018'),
         dateStamp: "'18 · 10 · 16",
         location: 'MASA SMK · KETUA & SEKRETARIS OSIS',
         subtitle: 'Mulai dari satu sekolah dan satu OSIS, dulu telat sadar, untung akhirnya ketemu lagi.',
@@ -113,8 +115,8 @@ export const KEEPSAKE_DATA = {
       {
         id: 'fr-02',
         frameCode: '02A',
-        src: '/media/photos/couple/vid-8509-poster.jpg',
-        videoSrc: '/media/videos/couple-8509.mp4',
+        src: cldPhoto('couple/vid-8509-poster'),
+        videoSrc: cldVideo('couple-8509'),
         dateStamp: "'26 · 02 · 15",
         location: 'ANTAR & BONCENG ADE',
         subtitle: 'Bukan karena kamu nggak bisa naik motor, tapi rasa excited pas bonceng kamu tuh nggak pernah berubah.',
@@ -123,8 +125,8 @@ export const KEEPSAKE_DATA = {
       {
         id: 'fr-03',
         frameCode: '03A',
-        src: '/media/photos/story/video-01-poster.jpg',
-        videoSrc: '/media/videos/memory-clip-01.mp4',
+        src: cldPhoto('story/video-01-poster'),
+        videoSrc: cldVideo('memory-clip-01'),
         dateStamp: "'26 · 07 · 07",
         location: 'PHOTOGRAPHER × PROGRAMMER',
         subtitle: 'Satunya pake rasa di balik kamera, satunya pake logika. Beda banget, tapi kita berhasil bareng.',
@@ -133,7 +135,7 @@ export const KEEPSAKE_DATA = {
       {
         id: 'fr-04',
         frameCode: '04A',
-        src: '/media/photos/food/durian-couple.jpg',
+        src: cldPhoto('food/durian-couple'),
         dateStamp: "'26 · MISI MAKAN",
         location: 'ICIP-ICIP & POKCOY REBUS',
         subtitle: 'Apa pun yang Ade pengen makan nggak bakal pernah aku tolak. Dari pokcoy rebus sampe durian.',
@@ -142,8 +144,8 @@ export const KEEPSAKE_DATA = {
       {
         id: 'fr-05',
         frameCode: '05A',
-        src: '/media/photos/animals/vid-1104-poster.jpg',
-        videoSrc: '/media/videos/animals-1104.mp4',
+        src: cldPhoto('animals/vid-1104-poster'),
+        videoSrc: cldVideo('animals-1104'),
         dateStamp: "'26 · BOBO & PAWS",
         location: 'TIM ANJING × TIM KUCING',
         subtitle: 'Seumur hidup cuma pernah punya anjing, sampe pacaran sama Ade baru ngerasain punya Bobo.',
@@ -152,8 +154,8 @@ export const KEEPSAKE_DATA = {
       {
         id: 'fr-06',
         frameCode: '06A',
-        src: '/media/photos/couple/vid-8238-poster.jpg',
-        videoSrc: '/media/videos/couple-8238.mp4',
+        src: cldPhoto('couple/vid-8238-poster'),
+        videoSrc: cldVideo('couple-8238'),
         dateStamp: "'26 · UNTUK ADE",
         location: 'BUNGA BUAT ADE',
         subtitle: 'Bunga di telinga buat Ade yang suka banget sama bunga. Makasih udah jalan sejauh ini bareng aku.',

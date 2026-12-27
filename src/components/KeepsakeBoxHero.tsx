@@ -4,6 +4,7 @@ import { BookOpen, KeyRound, Mail, Sparkles, X } from 'lucide-react';
 import { KEEPSAKE_DATA } from '../data/keepsake';
 import { SCRAPBOOK_DATA } from '../data/scrapbook';
 import { soundEngine } from '../lib/soundEngine';
+import { cldAtmosphere, cldCraft, cldThumb } from '../lib/cloudinary';
 
 interface KeepsakeBoxHeroProps {
   isOpen: boolean;
@@ -117,7 +118,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
       {/* Real Overhead Vintage Walnut Wood Desk Photograph */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-[1.01]"
-        style={{ backgroundImage: "url('/media/atmosphere/wood-desk.jpg')" }}
+        style={{ backgroundImage: `url('${cldAtmosphere('wood-desk', 1600)}')` }}
       />
 
       {/* Grounded Natural Directional Window Light Falloff (Top-Right -> Soft Dark Vignette Bottom-Left) */}
@@ -168,7 +169,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
           {/* BOX INTERIOR BASE (Real Photographed Walnut Walls + Raw Linen Lining + Dried Lavender!) */}
           <div className="shadow-physical-box relative w-full h-full rounded-[6px] overflow-hidden bg-[#2D1E14]">
             <img
-              src="/media/craft/box-interior.jpg"
+              src={cldCraft('box-interior', 1400)}
               alt="Bagian dalam kotak kenangan kayu walnut"
               className="pointer-events-none absolute inset-0 w-full h-full object-cover"
             />
@@ -189,7 +190,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
                 {/* Underlying fanned matte vintage print peeking underneath */}
                 <div className="pointer-events-none absolute top-2 right-4 w-[112px] h-[84px] paper-cotton p-1.5 rotate-[7deg] shadow-papercraft rounded-[1.5px]">
                   <img
-                    src="/media/photos/couple/all-white-couple.jpg"
+                    src={cldThumb('couple/all-white-couple', 480)}
                     alt=""
                     className="w-full h-full object-cover sepia-[0.14] contrast-[0.96]"
                   />
@@ -337,7 +338,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
               }}
             >
               <img
-                src="/media/craft/box-lid-closed.jpg"
+                src={cldCraft('box-lid-closed', 1400)}
                 alt="Kotak kenangan kayu walnut dan linen tertutup pita satin"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.012]"
               />
@@ -374,7 +375,7 @@ export const KeepsakeBoxHero: React.FC<KeepsakeBoxHeroProps> = ({
               }}
             >
               <img
-                src="/media/craft/box-lid-inside.jpg"
+                src={cldCraft('box-lid-inside', 1400)}
                 alt="Bunga kering dan tiket kenangan tertempel di balik tutup kotak"
                 className="w-full h-full object-cover"
               />

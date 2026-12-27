@@ -15,6 +15,7 @@ import { KEEPSAKE_DATA } from '../data/keepsake';
 import type { MemoryPin } from '../data/memoryMap';
 import { createUnifiedSmoothScroll } from '../lib/smoothScroll';
 import { soundEngine } from '../lib/soundEngine';
+import { cldThumb } from '../lib/cloudinary';
 
 import { TopBar } from './TopBar';
 import { KeepsakeBoxHero } from './KeepsakeBoxHero';
@@ -583,7 +584,7 @@ export const ScrapbookExperience: React.FC = () => {
           >
             <div className="paper-cotton p-2 pb-7 rounded-[2px] shadow-papercraft w-[142px] border border-[#DDD5C5]">
               <img
-                src="/media/photos/animals/bobo-closeup.jpg"
+                src={cldThumb('animals/bobo-closeup', 480)}
                 alt="Bobo si kucing oren"
                 className="w-full aspect-square object-cover"
               />
@@ -604,7 +605,7 @@ export const ScrapbookExperience: React.FC = () => {
           >
             <div className="paper-cotton p-2 pb-7 rounded-[2px] shadow-papercraft w-[146px] border border-[#DDD5C5]">
               <img
-                src="/media/photos/flowers/ade-lily-bouquet.jpg"
+                src={cldThumb('flowers/ade-lily-bouquet', 480)}
                 alt="Ade dan buket bunga"
                 className="w-full aspect-square object-cover"
               />

@@ -70,14 +70,14 @@ body {
   pointer-events: none;
   opacity: 0.24;
   mix-blend-mode: multiply;
-  background-image: url('/media/craft/cotton-paper.jpg');
+  background-image: url('https://res.cloudinary.com/dhtysfkix/image/upload/f_auto,q_auto,c_limit,w_840/vanive1/craft/cotton-paper');
   background-size: 460px 460px;
 }
 
 /* Heavyweight 300gsm Handmade Cotton Paper Stock */
 .paper-cotton {
   background-color: #f6f2e8;
-  background-image: url('/media/craft/cotton-paper.jpg');
+  background-image: url('https://res.cloudinary.com/dhtysfkix/image/upload/f_auto,q_auto,c_limit,w_840/vanive1/craft/cotton-paper');
   background-size: 420px 420px;
 }
 
