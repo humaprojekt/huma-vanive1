@@ -26,6 +26,11 @@ export interface FilmFrame {
   kenBurns: 'zoom-in' | 'pan-right' | 'zoom-out' | 'pan-left';
 }
 
+export interface GiftClue {
+  code: string;
+  hint: string;
+}
+
 export interface DinnerInvitation {
   insertBadge: string;
   insertTitle: string;
@@ -278,6 +283,22 @@ export const KEEPSAKE_DATA = {
       },
     ],
   } as DinnerInvitation,
+
+  /** ACT 3B: REAL-LIFE GIFT CLUE CARD (Before the final Time-Loop card) */
+  realLifeGift: {
+    eyebrow: 'ONE MORE THING · DI DUNIA NYATA',
+    headline: 'Nggak cuma di layar, ada kado beneran yang nungguin kamu.',
+    clues: [
+      {
+        code: 'CLUE 01',
+        hint: 'Hal yang paling bikin wajahmu langsung cerah, kali ini datang seratus sekaligus.',
+      },
+      {
+        code: 'CLUE 02',
+        hint: 'Sepasang teman baru buat melangkah makin cantik di Senin malam nanti.',
+      },
+    ] as GiftClue[],
+  },
 
   /** ACT 4: SEAMLESS TIME-LOOP OUTRO */
   timeLoop: {

@@ -50,7 +50,7 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
   const [dateConfirmed, setDateConfirmed] = useState(false);
   const modalScrollRef = useRef<HTMLDivElement | null>(null);
 
-  const { horizon, feelingLetter, dinnerInvitation, timeLoop } = KEEPSAKE_DATA;
+  const { horizon, feelingLetter, dinnerInvitation, realLifeGift, timeLoop } = KEEPSAKE_DATA;
 
   // Reset envelope cleanly whenever a new time-loop runs
   useEffect(() => {
@@ -416,6 +416,46 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
                   />
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          ACT 3B: REAL-LIFE GIFT CLUE CARD (Between Envelope & Final Time-Loop)
+          ===================================================================== */}
+      <div
+        id="real-life-gift-block"
+        className="relative z-10 min-h-[78vh] w-full flex flex-col items-center justify-center px-8 py-20"
+      >
+        <div className="relative w-full max-w-[740px] mx-auto paper-cotton rounded-[4px] border border-[#D8CEBA] p-3.5 shadow-[0_24px_60px_rgba(12,20,28,0.34)]">
+          {/* Subtle top masking tape */}
+          <div className="washi-tape absolute -top-3 left-1/2 -translate-x-1/2 w-[88px] h-[20px] rotate-[1.5deg] pointer-events-none" />
+
+          <div className="border border-[#CFC5B2] rounded-[2px] px-10 py-11 text-center">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#9E4936] uppercase">
+              {realLifeGift.eyebrow}
+            </p>
+            <h3 className="font-display italic text-[28px] xl:text-[32px] leading-[1.32] text-[#1C1B19] mt-3.5 max-w-[560px] mx-auto">
+              {realLifeGift.headline}
+            </h3>
+
+            <div className="w-12 h-[1px] bg-[#CFC5B2] mx-auto my-7" />
+
+            <div className="grid grid-cols-2 gap-5 text-left">
+              {realLifeGift.clues.map((clue) => (
+                <div
+                  key={clue.code}
+                  className="rounded-[3px] bg-[#FAF6EE]/85 border border-[#DDD4C2] px-6 py-5 shadow-sm"
+                >
+                  <p className="font-mono text-[9.5px] tracking-[0.22em] text-[#9E4936] font-semibold uppercase">
+                    {clue.code}
+                  </p>
+                  <p className="font-serif italic text-[16px] leading-[1.68] text-[#2F2C28] mt-2.5">
+                    “{clue.hint}”
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
