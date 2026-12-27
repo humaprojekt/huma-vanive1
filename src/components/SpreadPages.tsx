@@ -39,7 +39,7 @@ export const CoverFrontFace: React.FC = () => {
             {hero.coverTitle}
           </h1>
           <p className="font-sans text-[9.5px] font-medium tracking-[0.14em] text-[#5F5D57] mt-2.5">
-            {meta.coupleNames} — {meta.subtitle}
+            {meta.coupleNames} · {meta.subtitle}
           </p>
         </div>
       </div>

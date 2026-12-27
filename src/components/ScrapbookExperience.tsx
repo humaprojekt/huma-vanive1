@@ -2,22 +2,25 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Infinity as InfinityIcon, Monitor } from 'lucide-react';
 import type Lenis from 'lenis';
 
-import { SCRAPBOOK_DATA, type ArchiveFile, type ArchiveFolder, type PolaroidItem } from '../data/scrapbook';
+import {
+  SCRAPBOOK_DATA,
+  type ArchiveFile,
+  type ArchiveFolder,
+  type PolaroidItem,
+} from '../data/scrapbook';
+import { KEEPSAKE_DATA } from '../data/keepsake';
 import type { MemoryPin } from '../data/memoryMap';
 import { createUnifiedSmoothScroll } from '../lib/smoothScroll';
 import { soundEngine } from '../lib/soundEngine';
 
 import { TopBar } from './TopBar';
+import { KeepsakeBoxHero } from './KeepsakeBoxHero';
+import { MilestonesBridge } from './MilestonesBridge';
 import { BinderChromeOverlay } from './BinderChrome';
-import {
-  BaliDeskMapProp,
-  BrassPenProp,
-  CoffeeCupProp,
-  DriedFlowerProp,
-} from './Keepsakes';
+import { BaliDeskMapProp } from './Keepsakes';
 import {
   CoverFrontFace,
   InsideCoverBackFace,
@@ -33,20 +36,22 @@ import {
   type SpreadCallbacks,
 } from './SpreadPages';
 import { VinylLyricsSection } from './VinylLyricsSection';
-import { PostcardFooter } from './PostcardFooter';
+import { MemoryFilmRollSection } from './MemoryFilmRollSection';
+import { UnlimitedHorizonSection } from './UnlimitedHorizonSection';
 import { DetailModals } from './DetailModals';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const CHAPTER_LABELS = [
-  'SAMPUL · 00 / 04',
+  'KOTAK KENANGAN · 00',
+  'SAMPUL · BUKU KENANGAN',
   'PROLOG · DEDIKASI',
   'BAB 01 · AWAL CERITA',
   'BAB 02 · PETA KENANGAN',
   'BAB 03 · KEBIASAAN KECIL',
   'BAB 04 · ARSIP & PERJALANAN',
   'EPILOG · LAGU & LIRIK',
-  'PENUTUP · KARTU POS',
+  'HORIZON · SURAT & PERJALANAN',
 ];
 
 /** Scroll progress anchors for clicking physical chapter index tabs (01..04) */
@@ -66,19 +71,23 @@ export const ScrapbookExperience: React.FC = () => {
   const leafRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
   const mainTriggerRef = useRef<ScrollTrigger | null>(null);
+
   const lastFlippedCountRef = useRef<number>(0);
   const lastSpineVisibleRef = useRef<boolean>(false);
   const lastChapterRef = useRef<number>(0);
   const lastLabelRef = useRef<string>(CHAPTER_LABELS[0]);
+  const loopingLockRef = useRef<boolean>(false);
+
+  // Act 0 Keepsake Box & Time-Loop states
+  const [boxOpened, setBoxOpened] = useState(false);
+  const [loopCount, setLoopCount] = useState(0);
+  const [isLooping, setIsLooping] = useState(false);
 
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [sectionLabel, setSectionLabel] = useState(CHAPTER_LABELS[0]);
   const [activeChapter, setActiveChapter] = useState(0);
   const [spineVisible, setSpineVisible] = useState(false);
   const [mapViewMode, setMapViewMode] = useState<'map' | 'grid'>('map');
-
-  // Mobile Single-Page Left-Spine Deck state
-  const [mobilePageIdx, setMobilePageIdx] = useState(0);
 
   // Interactive Modal States
   const [activePolaroid, setActivePolaroid] = useState<PolaroidItem | null>(null);
@@ -96,6 +105,42 @@ export const ScrapbookExperience: React.FC = () => {
   const handleEnableSound = useCallback(() => {
     setSoundEnabled(true);
     soundEngine.setEnabled(true);
+  }, []);
+
+  /** Act 0: Clicking the vintage wooden box unlocks audio + opens the lid + unlocks scrolling */
+  const handleOpenBox = useCallback(() => {
+    if (boxOpened) return;
+    setSoundEnabled(true);
+    soundEngine.setEnabled(true);
+    soundEngine.playBrassLatch();
+    window.setTimeout(() => {
+      soundEngine.playWoodLidOpen();
+    }, 240);
+    setBoxOpened(true);
+    setSectionLabel('KOTAK TERBUKA · PILIH KENANGAN');
+  }, [boxOpened]);
+
+  /** Smoothly transition from inside the Keepsake Box down to the Milestones + 3D Scrapbook */
+  const handleEnterBook = useCallback(() => {
+    const targetEl = document.getElementById('section-milestones');
+    if (!targetEl) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetEl, { duration: 1.5 });
+    } else {
+      targetEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
+  /** Quick jump straight to the Wax-Sealed Feeling Letter in Act 3 */
+  const handleJumpToLetter = useCallback(() => {
+    soundEngine.playPaperTap();
+    const targetEl = document.getElementById('section-horizon');
+    if (!targetEl) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetEl, { duration: 1.6 });
+    } else {
+      targetEl.scrollIntoView({ behavior: 'smooth' });
+    }
   }, []);
 
   const handleSelectPolaroid = useCallback((item: PolaroidItem) => {
@@ -140,13 +185,47 @@ export const ScrapbookExperience: React.FC = () => {
     }
   }, []);
 
-  const handleRewindToTop = useCallback(() => {
-    soundEngine.playRewindFlutter();
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 2.1 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  /**
+   * ACT 4 — SEAMLESS TIME-LOOP CHOREOGRAPHY
+   * Gently veils the horizon, plays the time-loop chime, resets scroll to Act 0,
+   * then lifts the veil right as the wooden box lid folds shut and re-ties its ribbon!
+   */
+  const handleTriggerTimeLoop = useCallback(() => {
+    if (loopingLockRef.current) return;
+    loopingLockRef.current = true;
+    setIsLooping(true);
+    setActivePolaroid(null);
+    setActivePin(null);
+    setActiveFolder(null);
+    soundEngine.playTimeLoopChime();
+
+    // At peak veil opacity, teleport silently to Act 0 and increment loop count
+    window.setTimeout(() => {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+      ScrollTrigger.refresh();
+      lastFlippedCountRef.current = 0;
+      lastSpineVisibleRef.current = false;
+      lastChapterRef.current = 0;
+      lastLabelRef.current = CHAPTER_LABELS[0];
+      setSectionLabel(CHAPTER_LABELS[0]);
+      setActiveChapter(0);
+      setSpineVisible(false);
+      setLoopCount((c) => c + 1);
+    }, 950);
+
+    // Lift veil and smoothly close the wooden lid + re-tie the ribbon in front of her eyes!
+    window.setTimeout(() => {
+      setIsLooping(false);
+      setBoxOpened(false);
+      soundEngine.playWoodLidClose();
+      window.setTimeout(() => {
+        loopingLockRef.current = false;
+      }, 900);
+    }, 1250);
   }, []);
 
   // Initialize unified Lenis + GSAP ticker once
@@ -159,7 +238,27 @@ export const ScrapbookExperience: React.FC = () => {
     };
   }, []);
 
-  // Subtle mouse-move parallax depth on Hero desk keepsakes (Desktop)
+  // Lock page scroll while the Keepsake Box is still sealed (true surprise-box opening ritual!)
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!boxOpened) {
+      lenis?.stop();
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      lenis?.start();
+      // Refresh ScrollTrigger positions once scroll is unlocked
+      window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [boxOpened]);
+
+  // Subtle mouse-move parallax depth on desk keepsakes (Desktop)
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       if (window.innerWidth < 1024) return;
@@ -181,13 +280,31 @@ export const ScrapbookExperience: React.FC = () => {
     return () => window.removeEventListener('mousemove', onMove);
   }, []);
 
-  // Master GSAP ScrollTrigger Choreography (Desktop 3D Pinned Binder + Bridging 2 Fan-out + Postcard)
+  // Master GSAP ScrollTrigger Choreography (Desktop 3D Pinned Binder + Milestones + Vinyl)
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
-      // DESKTOP (>= 1024px): Full 3D Center-Hinged 2-Page Scrapbook Spreads
       mm.add('(min-width: 1024px)', () => {
+        // Milestones reveal
+        gsap.fromTo(
+          '.milestone-card',
+          { y: 36, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '#section-milestones',
+              start: 'top 76%',
+              toggleActions: 'play none none reverse',
+              onEnter: () => setSectionLabel('SEJAUH INI BERSAMA'),
+              onEnterBack: () => setSectionLabel('SEJAUH INI BERSAMA'),
+            },
+          }
+        );
+
         const stage = pinnedStageRef.current;
         const binderWrap = binderWrapRef.current;
         if (!stage || !binderWrap) return;
@@ -207,9 +324,9 @@ export const ScrapbookExperience: React.FC = () => {
           angles.forEach((deg, i) => {
             if (deg <= -90) {
               flippedCount++;
-              topLeftIdx = i; // Highest flipped index sits on top of left pile
+              topLeftIdx = i;
             } else if (topRightIdx === N) {
-              topRightIdx = i; // Lowest unflipped index sits on top of right pile
+              topRightIdx = i;
             }
             if (deg < -10 && deg > -170) {
               anyActivelyTurning = true;
@@ -228,7 +345,7 @@ export const ScrapbookExperience: React.FC = () => {
             const zDepth = (isActivelyTurning ? baseZ + 12 : baseZ) * 0.6;
             gsap.set(leaf, { z: zDepth });
 
-            // Strict pointer-events isolation: ONLY top visible left back face & top visible right front face accept hits
+            // Strict pointer-events isolation
             const frontFace = leaf.querySelector<HTMLElement>('.page-face--front');
             const backFace = leaf.querySelector<HTMLElement>('.page-face--back');
             if (frontFace) {
@@ -241,21 +358,18 @@ export const ScrapbookExperience: React.FC = () => {
             }
           });
 
-          // Static base right page (Spread 04 Right Meta-UI) only receives hits when all 5 leaves are turned
           if (baseRightRef.current) {
             const baseActive = !anyActivelyTurning && topRightIdx === N;
             baseRightRef.current.style.pointerEvents = baseActive ? 'auto' : 'none';
             baseRightRef.current.style.zIndex = baseActive ? '10' : '0';
           }
 
-          // Trigger tactile Web Audio paper rustle when crossing any page's 90° midpoint
           if (flippedCount !== lastFlippedCountRef.current) {
             const isReverse = flippedCount < lastFlippedCountRef.current;
             soundEngine.playPageFlip(isReverse);
             lastFlippedCountRef.current = flippedCount;
           }
 
-          // Guard React state updates with refs to avoid redundant re-renders during scroll inertia
           const nextSpine = angles[0] < -45;
           if (nextSpine !== lastSpineVisibleRef.current) {
             lastSpineVisibleRef.current = nextSpine;
@@ -270,15 +384,14 @@ export const ScrapbookExperience: React.FC = () => {
 
           const nextLabel =
             flippedCount === 0
-              ? CHAPTER_LABELS[0]
-              : CHAPTER_LABELS[Math.min(5, flippedCount)];
+              ? CHAPTER_LABELS[1]
+              : CHAPTER_LABELS[Math.min(6, flippedCount + 1)];
           if (nextLabel !== lastLabelRef.current) {
             lastLabelRef.current = nextLabel;
             setSectionLabel(nextLabel);
           }
         };
 
-        // Initialize starting z-index pile
         updateLeafStacking([0, 0, 0, 0, 0]);
 
         const tl = gsap.timeline({
@@ -288,7 +401,7 @@ export const ScrapbookExperience: React.FC = () => {
             end: '+=5200',
             pin: true,
             scrub: 0.95,
-            // Note: NO anticipatePin with Lenis to avoid unpin jump!
+            onEnter: () => setSectionLabel(CHAPTER_LABELS[1]),
             onUpdate: () => {
               const angles = leaves.map((el) => Number(gsap.getProperty(el, 'rotateY')) || 0);
               updateLeafStacking(angles);
@@ -297,7 +410,7 @@ export const ScrapbookExperience: React.FC = () => {
         });
         mainTriggerRef.current = tl.scrollTrigger ?? null;
 
-        // 0.00 -> 0.17: Hero -> Bridging 1 (Desk props drift gently outward, binder centers, Cover opens -180°)
+        // 0.00 -> 0.17: Closed Cover -> Open Prologue
         tl.to('.hero-desk-prop-left', { x: -130, opacity: 0.12, ease: 'power2.inOut', duration: 0.14 }, 0)
           .to('.hero-desk-prop-right', { x: 130, opacity: 0.12, ease: 'power2.inOut', duration: 0.14 }, 0)
           .to('.hero-scroll-cue', { opacity: 0, y: 14, duration: 0.08 }, 0)
@@ -328,10 +441,10 @@ export const ScrapbookExperience: React.FC = () => {
         // 0.81 -> 0.96: Flip Leaf 4 -> Spread 04 (Bab 04 Arsip & Pulau Bali)
         tl.to(leaves[4], { rotateY: -180, ease: 'power1.inOut', duration: 0.16 }, 0.81);
 
-        // Breathing room dwell (0.96 -> 1.00)
+        // Breathing room dwell
         tl.to({}, { duration: 0.05 }, 0.96);
 
-        // Section 4 (Bridging 2): Polaroid fan-out & Vinyl Player rise
+        // Act 2 (Vinyl Player): Polaroid fan-out & Vinyl Card rise
         gsap.fromTo(
           '.scattered-polaroid',
           { scale: 0.82, opacity: 0, y: 50 },
@@ -347,8 +460,8 @@ export const ScrapbookExperience: React.FC = () => {
               start: 'top 76%',
               end: 'top 25%',
               scrub: 0.8,
-              onEnter: () => setSectionLabel(CHAPTER_LABELS[6]),
-              onEnterBack: () => setSectionLabel(CHAPTER_LABELS[6]),
+              onEnter: () => setSectionLabel(CHAPTER_LABELS[7]),
+              onEnterBack: () => setSectionLabel(CHAPTER_LABELS[7]),
             },
           }
         );
@@ -366,25 +479,6 @@ export const ScrapbookExperience: React.FC = () => {
               trigger: '#section-bridging-2',
               start: 'top 70%',
               toggleActions: 'play none none reverse',
-            },
-          }
-        );
-
-        // Section 5 (Postcard Footer)
-        gsap.fromTo(
-          '.postcard-card',
-          { y: 40, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.9,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: '#section-footer',
-              start: 'top 72%',
-              toggleActions: 'play none none reverse',
-              onEnter: () => setSectionLabel(CHAPTER_LABELS[7]),
-              onEnterBack: () => setSectionLabel(CHAPTER_LABELS[7]),
             },
           }
         );
@@ -406,261 +500,290 @@ export const ScrapbookExperience: React.FC = () => {
     },
   };
 
-  // Mobile Single-Page Left-Spine Deck pages (each desktop spread splits cleanly into readable single pages!)
-  const mobilePages = [
-    { label: 'Sampul', render: () => <CoverFrontFace /> },
-    { label: 'Prolog', render: () => <PrologueRightFace /> },
-    { label: 'Bab 01 · Cerita', render: () => <Spread1LeftFace onSelectPolaroid={handleSelectPolaroid} /> },
-    { label: 'Bab 01 · Foto', render: () => <Spread1RightFace onSelectPolaroid={handleSelectPolaroid} /> },
-    { label: 'Bab 02 · Peta 1', render: () => <Spread2LeftFace {...spreadCbs} /> },
-    { label: 'Bab 02 · Peta 2', render: () => <Spread2RightFace {...spreadCbs} /> },
-    { label: 'Bab 03 · Diari', render: () => <Spread3LeftFace onSelectPolaroid={handleSelectPolaroid} /> },
-    { label: 'Bab 03 · Catatan', render: () => <Spread3RightFace /> },
-    { label: 'Bab 04 · Bali', render: () => <Spread4LeftFace /> },
-    { label: 'Bab 04 · Arsip', render: () => <Spread4RightFace onSelectFile={handleSelectFile} onSelectFolder={handleSelectFolder} /> },
-  ];
-
-  const turnMobilePage = (delta: -1 | 1) => {
-    const next = Math.max(0, Math.min(mobilePages.length - 1, mobilePageIdx + delta));
-    if (next !== mobilePageIdx) {
-      soundEngine.playPageFlip(delta < 0);
-      setMobilePageIdx(next);
-    }
-  };
-
   return (
     <div ref={rootRef} className="relative min-h-screen w-full text-[#1C1B19]">
-      {/* Fixed Editorial Floating TopBar */}
-      <TopBar
-        sectionLabel={sectionLabel}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
-        onJumpTop={handleRewindToTop}
-      />
-
-      {/* Ambient Floating Warm Dust Motes */}
-      <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
-        {[
-          'top-[18%] left-[22%] w-1.5 h-1.5',
-          'top-[42%] left-[78%] w-2 h-2 [animation-delay:2.1s]',
-          'top-[68%] left-[15%] w-1.5 h-1.5 [animation-delay:4.2s]',
-          'top-[28%] left-[64%] w-1 h-1 [animation-delay:1.4s]',
-          'top-[76%] left-[82%] w-1.5 h-1.5 [animation-delay:3.3s]',
-        ].map((cls, i) => (
-          <span key={i} className={`dust-mote absolute rounded-full bg-[#FFFDF7] blur-[0.5px] ${cls}`} />
-        ))}
+      {/* Narrow-viewport desktop-recommended notice */}
+      <div className="lg:hidden fixed inset-0 z-[100] flex items-center justify-center p-8 bg-[#1E1610] text-[#F5ECD9] text-center">
+        <div className="max-w-sm rounded-[12px] border border-[#C9A86B]/30 bg-[#2A1E15] p-8 shadow-2xl">
+          <Monitor className="w-9 h-9 text-[#E5C992] mx-auto mb-4" />
+          <p className="font-mono text-[10px] tracking-[0.2em] text-[#D4B67F] uppercase">
+            DESKTOP EXPERIENCE
+          </p>
+          <h1 className="font-[var(--font-display)] text-[24px] mt-2 leading-snug">
+            Buka Kotak Kenangan Ini di Layar Desktop
+          </h1>
+          <p className="font-[var(--font-serif)] text-[14.5px] leading-relaxed text-[#D8CBB4] mt-3">
+            Halaman ini dirangkai khusus dengan animasi kotak kayu 3D, lembaran binder interaktif, dan surat perasaan layar penuh untuk dinikmati di laptop atau komputer.
+          </p>
+        </div>
       </div>
 
-      {/* =====================================================================
-          DESKTOP EXPERIENCE (>= 1024px): SEAMLESS PINNED 3D SCRAPBOOK STAGE
-          Sections 1 (Hero Flatlay) -> 2 (Cover Open/Prologue) -> 3 (Spreads 01-04)
-          ===================================================================== */}
-      <section
-        ref={pinnedStageRef}
-        className="hidden lg:flex relative h-screen w-full items-center justify-center overflow-hidden"
-        aria-label="Buku Kenangan Interaktif 3D"
-      >
-        {/* Surrounding Hero Desk Flatlay Keepsakes with Mouse Parallax */}
-        <div
-          data-parallax-depth="18"
-          className="hero-desk-prop-left absolute top-[13%] left-[7%] z-10"
-        >
-          <CoffeeCupProp size={126} />
-        </div>
-        <div
-          data-parallax-depth="24"
-          className="hero-desk-prop-left absolute bottom-[14%] left-[6%] z-10 -rotate-[9deg]"
-        >
-          <BaliDeskMapProp />
-        </div>
-        <div
-          data-parallax-depth="16"
-          className="hero-desk-prop-right absolute top-[14%] right-[8%] z-10"
-        >
-          <DriedFlowerProp />
-        </div>
-        <div
-          data-parallax-depth="20"
-          className="hero-desk-prop-right absolute bottom-[18%] right-[7%] z-10 -rotate-[26deg]"
-        >
-          <BrassPenProp />
+      {/* Desktop 5-Act Experience */}
+      <div className="hidden lg:block">
+        {/* Fixed Editorial Floating TopBar */}
+        <TopBar
+          sectionLabel={sectionLabel}
+          soundEnabled={soundEnabled}
+          boxOpened={boxOpened}
+          onToggleSound={handleToggleSound}
+          onJumpTop={() => {
+            if (boxOpened) {
+              handleTriggerTimeLoop();
+            } else {
+              soundEngine.playPaperTap();
+            }
+          }}
+          onJumpLetter={handleJumpToLetter}
+        />
+
+        {/* Ambient Floating Warm Dust Motes */}
+        <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
+          {[
+            'top-[18%] left-[22%] w-1.5 h-1.5',
+            'top-[42%] left-[78%] w-2 h-2 [animation-delay:2.1s]',
+            'top-[68%] left-[15%] w-1.5 h-1.5 [animation-delay:4.2s]',
+            'top-[28%] left-[64%] w-1 h-1 [animation-delay:1.4s]',
+            'top-[76%] left-[82%] w-1.5 h-1.5 [animation-delay:3.3s]',
+          ].map((cls, i) => (
+            <span
+              key={i}
+              className={`dust-mote absolute rounded-full bg-[#FFFDF7] blur-[0.5px] ${cls}`}
+            />
+          ))}
         </div>
 
-        {/* 3D Binder Stage Container (Scaled proportionally to fit any desktop viewport!) */}
-        <div className="binder-perspective relative z-20 flex items-center justify-center">
+        {/* ===================================================================
+            ACT 0 — VINTAGE WOODEN KEEPSAKE TREASURE BOX (Refs 1, 2, 4, 5)
+            =================================================================== */}
+        <KeepsakeBoxHero
+          isOpen={boxOpened}
+          loopCount={loopCount}
+          onOpenBox={handleOpenBox}
+          onEnterBook={handleEnterBook}
+          onJumpToLetter={handleJumpToLetter}
+        />
+
+        {/* ===================================================================
+            ACT 1A — "HOW FAR WE'VE BEEN" MILESTONE RIBBON
+            =================================================================== */}
+        <MilestonesBridge />
+
+        {/* ===================================================================
+            ACT 1B — SEAMLESS PINNED 3D SCRAPBOOK STAGE (Cover -> Spreads 01-04)
+            =================================================================== */}
+        <section
+          ref={pinnedStageRef}
+          className="relative h-screen w-full flex items-center justify-center overflow-hidden"
+          aria-label="Buku Kenangan Interaktif 3D"
+        >
+          {/* Surrounding Papercraft Desk Keepsakes with Subtle Parallax (No vector props) */}
           <div
-            ref={binderWrapRef}
-            className="binder-3d relative w-[min(84vw,1160px)] aspect-[1160/740]"
+            data-parallax-depth="16"
+            className="hero-desk-prop-left absolute top-[15%] left-[6%] z-10 -rotate-[8deg] pointer-events-none"
           >
-            {/* Outer Hardcover Shell Frame (visible when binder opens) */}
-            <div
-              className={`absolute -inset-[12px] rounded-[14px] bg-[#242322] border border-[#1A1918] shadow-binder transition-opacity duration-500 ${
-                spineVisible ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              {/* Stacked paper thickness edges peeking along outer borders */}
-              <div className="absolute inset-y-[12px] left-[10px] right-[10px] rounded-[6px] bg-[#DFDCD3]" />
-              <div className="absolute inset-y-[12px] left-[14px] right-[14px] rounded-[6px] bg-[#ECE9E0]" />
+            <div className="paper-cotton p-2 pb-7 rounded-[2px] shadow-papercraft w-[142px] border border-[#DDD5C5]">
+              <img
+                src="/media/photos/animals/bobo-closeup.jpg"
+                alt="Bobo si kucing oren"
+                className="w-full aspect-square object-cover"
+              />
+              <p className="font-[var(--font-script)] text-[13px] text-[#4E4A42] mt-1.5">
+                bobo · berandalan gang
+              </p>
             </div>
+          </div>
+          <div
+            data-parallax-depth="22"
+            className="hero-desk-prop-left absolute bottom-[14%] left-[6%] z-10 -rotate-[7deg]"
+          >
+            <BaliDeskMapProp />
+          </div>
+          <div
+            data-parallax-depth="18"
+            className="hero-desk-prop-right absolute top-[16%] right-[6%] z-10 rotate-[7deg] pointer-events-none"
+          >
+            <div className="paper-cotton p-2 pb-7 rounded-[2px] shadow-papercraft w-[146px] border border-[#DDD5C5]">
+              <img
+                src="/media/photos/flowers/ade-lily-bouquet.jpg"
+                alt="Ade dan buket bunga"
+                className="w-full aspect-square object-cover"
+              />
+              <p className="font-[var(--font-script)] text-[13px] text-[#4E4A42] mt-1.5">
+                ade & bunga kesukaannya
+              </p>
+            </div>
+          </div>
+          <div
+            data-parallax-depth="14"
+            className="hero-desk-prop-right absolute bottom-[16%] right-[6%] z-10 -rotate-[4deg] pointer-events-none"
+          >
+            <div className="paper-cotton px-4 py-3 rounded-[2px] shadow-papercraft border border-[#DDD5C5] w-[178px]">
+              <p className="font-mono text-[8px] tracking-[0.16em] text-[#9E4936]">
+                NOTE · VOL. 01
+              </p>
+              <p className="font-[var(--font-script)] text-[16px] leading-snug text-[#3B3833] mt-1">
+                “biar kapan pun kangen, tinggal buka lagi halaman ini.”
+              </p>
+            </div>
+          </div>
 
-            {/* Static Right Base Page (Revealed when Leaf 4 finishes turning: Spread 04 Right Meta-UI) */}
-            <div ref={baseRightRef} className="absolute top-0 left-1/2 w-1/2 h-full z-0 pointer-events-none">
-              <Spread4RightFace
-                onSelectFile={handleSelectFile}
-                onSelectFolder={handleSelectFolder}
+          {/* 3D Binder Stage Container */}
+          <div className="binder-perspective relative z-20 flex items-center justify-center">
+            <div
+              ref={binderWrapRef}
+              className="binder-3d relative w-[min(84vw,1160px)] aspect-[1160/740]"
+            >
+              {/* Outer Hardcover Shell Frame */}
+              <div
+                className={`absolute -inset-[12px] rounded-[14px] bg-[#242322] border border-[#1A1918] shadow-binder transition-opacity duration-500 ${
+                  spineVisible ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <div className="absolute inset-y-[12px] left-[10px] right-[10px] rounded-[6px] bg-[#DFDCD3]" />
+                <div className="absolute inset-y-[12px] left-[14px] right-[14px] rounded-[6px] bg-[#ECE9E0]" />
+              </div>
+
+              {/* Static Right Base Page (Spread 04 Right Meta-UI) */}
+              <div
+                ref={baseRightRef}
+                className="absolute top-0 left-1/2 w-1/2 h-full z-0 pointer-events-none"
+              >
+                <Spread4RightFace
+                  onSelectFile={handleSelectFile}
+                  onSelectFolder={handleSelectFolder}
+                />
+              </div>
+
+              {/* LEAF 0: Front Cover / Inside Cover Pocket */}
+              <div ref={(el) => { leafRefs.current[0] = el; }} className="page-leaf">
+                <div className="page-face page-face--front shadow-binder rounded-r-[14px]">
+                  <CoverFrontFace />
+                </div>
+                <div className="page-face page-face--back">
+                  <InsideCoverBackFace />
+                </div>
+              </div>
+
+              {/* LEAF 1: Prologue Right / Spread 01 Left */}
+              <div ref={(el) => { leafRefs.current[1] = el; }} className="page-leaf">
+                <div className="page-face page-face--front">
+                  <PrologueRightFace />
+                </div>
+                <div className="page-face page-face--back">
+                  <Spread1LeftFace onSelectPolaroid={handleSelectPolaroid} />
+                </div>
+              </div>
+
+              {/* LEAF 2: Spread 01 Right / Spread 02 Left (Memory Map) */}
+              <div ref={(el) => { leafRefs.current[2] = el; }} className="page-leaf">
+                <div className="page-face page-face--front">
+                  <Spread1RightFace onSelectPolaroid={handleSelectPolaroid} />
+                </div>
+                <div className="page-face page-face--back">
+                  <Spread2LeftFace {...spreadCbs} />
+                </div>
+              </div>
+
+              {/* LEAF 3: Spread 02 Right (Memory Map) / Spread 03 Left (Everyday Rituals) */}
+              <div ref={(el) => { leafRefs.current[3] = el; }} className="page-leaf">
+                <div className="page-face page-face--front">
+                  <Spread2RightFace {...spreadCbs} />
+                </div>
+                <div className="page-face page-face--back">
+                  <Spread3LeftFace onSelectPolaroid={handleSelectPolaroid} />
+                </div>
+              </div>
+
+              {/* LEAF 4: Spread 03 Right / Spread 04 Left (Warm Kraft + Bali Map) */}
+              <div ref={(el) => { leafRefs.current[4] = el; }} className="page-leaf">
+                <div className="page-face page-face--front">
+                  <Spread3RightFace />
+                </div>
+                <div className="page-face page-face--back">
+                  <Spread4LeftFace />
+                </div>
+              </div>
+
+              {/* Brushed Chrome 3-Ring Spine Overlay + Edge Clips + Clickable Chapter Tabs */}
+              <BinderChromeOverlay
+                activeChapter={activeChapter}
+                onSelectChapter={handleJumpChapter}
+                showSpineRings={spineVisible}
               />
             </div>
-
-            {/* 5 Turnable Double-Sided 3D Leaves */}
-            {/* LEAF 0: Front Cover / Inside Cover Pocket */}
-            <div ref={(el) => { leafRefs.current[0] = el; }} className="page-leaf">
-              <div className="page-face page-face--front shadow-binder rounded-r-[14px]">
-                <CoverFrontFace />
-              </div>
-              <div className="page-face page-face--back">
-                <InsideCoverBackFace />
-              </div>
-            </div>
-
-            {/* LEAF 1: Prologue Right / Spread 01 Left */}
-            <div ref={(el) => { leafRefs.current[1] = el; }} className="page-leaf">
-              <div className="page-face page-face--front">
-                <PrologueRightFace />
-              </div>
-              <div className="page-face page-face--back">
-                <Spread1LeftFace onSelectPolaroid={handleSelectPolaroid} />
-              </div>
-            </div>
-
-            {/* LEAF 2: Spread 01 Right / Spread 02 Left (Memory Map) */}
-            <div ref={(el) => { leafRefs.current[2] = el; }} className="page-leaf">
-              <div className="page-face page-face--front">
-                <Spread1RightFace onSelectPolaroid={handleSelectPolaroid} />
-              </div>
-              <div className="page-face page-face--back">
-                <Spread2LeftFace {...spreadCbs} />
-              </div>
-            </div>
-
-            {/* LEAF 3: Spread 02 Right (Memory Map) / Spread 03 Left (Everyday Rituals) */}
-            <div ref={(el) => { leafRefs.current[3] = el; }} className="page-leaf">
-              <div className="page-face page-face--front">
-                <Spread2RightFace {...spreadCbs} />
-              </div>
-              <div className="page-face page-face--back">
-                <Spread3LeftFace onSelectPolaroid={handleSelectPolaroid} />
-              </div>
-            </div>
-
-            {/* LEAF 4: Spread 03 Right / Spread 04 Left (Warm Kraft + Bali Map) */}
-            <div ref={(el) => { leafRefs.current[4] = el; }} className="page-leaf">
-              <div className="page-face page-face--front">
-                <Spread3RightFace />
-              </div>
-              <div className="page-face page-face--back">
-                <Spread4LeftFace />
-              </div>
-            </div>
-
-            {/* Brushed Chrome 3-Ring Spine Overlay + Edge Clips + Clickable Chapter Tabs */}
-            <BinderChromeOverlay
-              activeChapter={activeChapter}
-              onSelectChapter={handleJumpChapter}
-              showSpineRings={spineVisible}
-            />
           </div>
-        </div>
 
-        {/* Hero Handwritten Scroll Cue */}
-        <p className="hero-scroll-cue absolute bottom-7 inset-x-0 text-center font-[var(--font-serif)] italic text-[15px] text-[#4E4C47] pointer-events-none">
-          {SCRAPBOOK_DATA.hero.scrollCue}
-        </p>
-      </section>
+          {/* Handwritten Scroll Cue */}
+          <p className="hero-scroll-cue absolute bottom-7 inset-x-0 text-center font-[var(--font-serif)] italic text-[15px] text-[#4E4C47] pointer-events-none">
+            {SCRAPBOOK_DATA.hero.scrollCue}
+          </p>
+        </section>
 
-      {/* =====================================================================
-          MOBILE ADAPTATION (< 1024px): SINGLE-PAGE LEFT-SPINE FLIP DECK
-          ===================================================================== */}
-      <section className="lg:hidden relative min-h-screen w-full pt-20 pb-12 px-4 flex flex-col items-center justify-center">
-        {/* Mobile Page Indicator Pills */}
-        <div className="w-full max-w-[420px] flex items-center justify-between mb-3 px-1">
-          <span className="font-mono text-[10px] tracking-[0.14em] text-[#5F5D57] uppercase">
-            {mobilePages[mobilePageIdx].label}
-          </span>
-          <span className="font-mono text-[10px] text-[#8E8B83]">
-            HALAMAN {mobilePageIdx + 1} / {mobilePages.length}
-          </span>
-        </div>
+        {/* ===================================================================
+            ACT 2 — VINYL ANIMATED SONG PLAYER & SYNCED LYRICS
+            =================================================================== */}
+        <VinylLyricsSection
+          soundEnabled={soundEnabled}
+          onEnableSound={handleEnableSound}
+          onSelectPolaroid={handleSelectPolaroid}
+        />
 
-        {/* Single-Page Left-Spine Binder Card */}
-        <div className="relative w-full max-w-[420px] h-[640px] rounded-r-[14px] rounded-l-[6px] bg-[#242322] p-2.5 pl-4 shadow-binder">
-          {/* Pinned Left 3-Ring Chrome Hardware */}
-          {mobilePageIdx > 0 && (
-            <div className="pointer-events-none absolute inset-y-0 -left-1.5 z-30 flex flex-col justify-between py-[20%]">
-              {[0, 1, 2].map((r) => (
-                <div
-                  key={r}
-                  className="w-[34px] h-[8px] rounded-full"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, #7E8288 0%, #F4F6F8 36%, #A6ABB2 72%, #5A5E64 100%)',
-                    boxShadow: '0 2px 5px rgba(0,0,0,0.4)',
-                  }}
-                />
-              ))}
+        {/* ===================================================================
+            ACT 2.5 — WATCHABLE 35MM ANALOG MEMORY FILM ROLL (Before the Letter)
+            =================================================================== */}
+        <MemoryFilmRollSection
+          onContinueToLetter={handleJumpToLetter}
+          onEnterSection={setSectionLabel}
+        />
+
+        {/* ===================================================================
+            ACT 3 & 4 — UNLIMITED HORIZON, WAX-SEALED FEELING LETTER & TIME-LOOP
+            =================================================================== */}
+        <UnlimitedHorizonSection
+          isLooping={isLooping}
+          onTriggerTimeLoop={handleTriggerTimeLoop}
+          onEnterSection={setSectionLabel}
+        />
+
+        {/* Interactive Detail Modals (Polaroid Back Note, Map Location Sheet, Folder Preview) */}
+        <DetailModals
+          polaroid={activePolaroid}
+          pin={activePin}
+          folder={activeFolder}
+          onClose={() => {
+            setActivePolaroid(null);
+            setActivePin(null);
+            setActiveFolder(null);
+          }}
+        />
+
+        {/* ===================================================================
+            SEAMLESS TIME-LOOP TRANSITION VEIL
+            =================================================================== */}
+        <div
+          aria-hidden={!isLooping}
+          className={`fixed inset-0 z-[95] flex flex-col items-center justify-center transition-opacity duration-700 ${
+            isLooping ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 70% at 50% 45%, #3B291C 0%, #1C130C 68%, #100B07 100%)',
+          }}
+        >
+          <div className="relative flex items-center justify-center w-24 h-24">
+            <div className="animate-slow-orbit absolute inset-0 rounded-full border border-dashed border-[#E5C992]/55" />
+            <div className="w-16 h-16 rounded-full border border-[#E5C992]/35 flex items-center justify-center bg-[#2A1D14]/80">
+              <InfinityIcon className="w-7 h-7 text-[#F2DAA5]" />
             </div>
-          )}
-
-          <div className="w-full h-full rounded-[8px] overflow-hidden">
-            {mobilePages[mobilePageIdx].render()}
           </div>
+          <p className="mt-6 font-[var(--font-display)] italic text-[24px] text-[#FAF3E3]">
+            {KEEPSAKE_DATA.timeLoop.rewindingLabel}
+          </p>
+          <p className="mt-2 font-mono text-[10px] tracking-[0.24em] text-[#D4B67F]/80 uppercase">
+            TIME LOOP · VOLUME 01 → ∞
+          </p>
         </div>
-
-        {/* Tactile Prev / Next Page Flip Controls */}
-        <div className="mt-5 w-full max-w-[420px] flex items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={mobilePageIdx === 0}
-            onClick={() => turnMobilePage(-1)}
-            className="flex-1 py-2.5 px-4 rounded-full bg-[#F9F9F5] border border-[#1C1B19]/10 font-sans text-xs font-medium text-[#1C1B19] inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-40 cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" /> Sebelumnya
-          </button>
-          <button
-            type="button"
-            disabled={mobilePageIdx === mobilePages.length - 1}
-            onClick={() => turnMobilePage(1)}
-            className="flex-1 py-2.5 px-4 rounded-full bg-[#1C1B19] font-sans text-xs font-medium text-[#F9F9F5] inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-40 cursor-pointer"
-          >
-            Balik Halaman <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 4 — BRIDGING 2: VINYL ANIMATED SONG PLAYER & SYNCED LYRICS
-          ===================================================================== */}
-      <VinylLyricsSection
-        soundEnabled={soundEnabled}
-        onEnableSound={handleEnableSound}
-        onSelectPolaroid={handleSelectPolaroid}
-      />
-
-      {/* =====================================================================
-          SECTION 5 — FOOTER: VINTAGE POSTCARD COLOPHON
-          ===================================================================== */}
-      <PostcardFooter onRewind={handleRewindToTop} />
-
-      {/* Interactive Detail Modals (Polaroid Back Note, Map Location Sheet, Folder Preview) */}
-      <DetailModals
-        polaroid={activePolaroid}
-        pin={activePin}
-        folder={activeFolder}
-        onClose={() => {
-          setActivePolaroid(null);
-          setActivePin(null);
-          setActiveFolder(null);
-        }}
-      />
+      </div>
     </div>
   );
 };

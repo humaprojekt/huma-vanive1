@@ -155,10 +155,10 @@ export const BaliSpreadMapCard: React.FC<{ className?: string }> = ({ className 
           />
           {/* Pins + Handwritten Bali stops */}
           {[
-            { cx: 108, cy: 102, label: 'Canggu', lx: 70, ly: 106 },
-            { cx: 140, cy: 75, label: 'Ubud', lx: 148, ly: 76 },
-            { cx: 178, cy: 62, label: 'Kintamani', lx: 184, ly: 58 },
-            { cx: 126, cy: 121, label: 'Uluwatu', lx: 136, ly: 124 },
+            { cx: 108, cy: 102, label: 'Hayam Wuruk', lx: 46, ly: 108 },
+            { cx: 140, cy: 75, label: 'Marine Park', lx: 147, ly: 76 },
+            { cx: 178, cy: 62, label: 'Sungai', lx: 184, ly: 58 },
+            { cx: 126, cy: 121, label: 'Primakara', lx: 135, ly: 124 },
           ].map((pt) => (
             <g key={pt.label}>
               <circle cx={pt.cx} cy={pt.cy} r="3.6" fill="#B84A39" stroke="#F4EBD6" strokeWidth="1.3" />
@@ -194,7 +194,7 @@ export const BaliSpreadMapCard: React.FC<{ className?: string }> = ({ className 
             115.1889° BT
           </p>
           <p className="font-[var(--font-script)] text-[12px] text-[#5A4A33] mt-1 leading-none">
-            “waktu berjalan pelan”
+            “yang penting Ade aman”
           </p>
         </div>
       </div>

@@ -59,7 +59,7 @@ body {
   );
 }
 
-/* Organic paper grain texture overlay */
+/* Organic cotton rag paper texture overlay (uses real macro photographed 300gsm cotton fibers) */
 .paper-grain {
   position: relative;
 }
@@ -68,9 +68,17 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.24;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url('/media/craft/cotton-paper.jpg');
+  background-size: 460px 460px;
+}
+
+/* Heavyweight 300gsm Handmade Cotton Paper Stock */
+.paper-cotton {
+  background-color: #f6f2e8;
+  background-image: url('/media/craft/cotton-paper.jpg');
+  background-size: 420px 420px;
 }
 
 /* Paper stocks */
@@ -262,10 +270,152 @@ body {
   animation: floatDust 9s ease-in-out infinite;
 }
 
+/* Physically grounded multi-layer studio shadows (135deg warm afternoon window light) */
+.shadow-physical-box {
+  box-shadow:
+    0 2px 4px rgba(10, 6, 3, 0.45),
+    0 14px 28px rgba(10, 6, 3, 0.48),
+    -10px 32px 68px rgba(8, 5, 2, 0.62);
+}
+
+.shadow-papercraft {
+  box-shadow:
+    0 1px 2px rgba(24, 18, 12, 0.16),
+    -2px 6px 14px rgba(24, 18, 12, 0.18),
+    -4px 16px 30px rgba(16, 12, 8, 0.16);
+}
+
+/* Subtle organic dappled afternoon window sunlight drifting across the desk */
+@keyframes dappledLight {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(-14px, 8px, 0) scale(1.03);
+    opacity: 0.3;
+  }
+}
+
+.window-sunlight-rays {
+  background: linear-gradient(
+    125deg,
+    transparent 18%,
+    rgba(255, 236, 198, 0.26) 32%,
+    transparent 42%,
+    rgba(255, 232, 188, 0.18) 54%,
+    transparent 64%,
+    rgba(255, 240, 206, 0.22) 76%,
+    transparent 88%
+  );
+  filter: blur(22px);
+  animation: dappledLight 14s ease-in-out infinite;
+}
+
+/* 35mm Analog Film Roll Ken Burns Cinematic Motion */
+@keyframes kbZoomIn {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.09) translate3d(-1%, -1%, 0);
+  }
+}
+
+@keyframes kbZoomOut {
+  from {
+    transform: scale(1.1) translate3d(1%, -1%, 0);
+  }
+  to {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kbPanRight {
+  from {
+    transform: scale(1.08) translate3d(-2.5%, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(2.5%, -0.8%, 0);
+  }
+}
+
+@keyframes kbPanLeft {
+  from {
+    transform: scale(1.08) translate3d(2.5%, 0.6%, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-2.5%, -0.6%, 0);
+  }
+}
+
+.film-kenburns-zoom-in {
+  animation: kbZoomIn 3.8s ease-out forwards;
+}
+.film-kenburns-zoom-out {
+  animation: kbZoomOut 3.8s ease-out forwards;
+}
+.film-kenburns-pan-right {
+  animation: kbPanRight 3.8s ease-out forwards;
+}
+.film-kenburns-pan-left {
+  animation: kbPanLeft 3.8s ease-out forwards;
+}
+
+@keyframes subtleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: subtleFadeIn 0.55s ease-out forwards;
+}
+
+/* Gentle levitation for the floating cream cotton envelope (Refs 6 & 7) */
+@keyframes envelopeFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.envelope-float {
+  animation: envelopeFloat 7s ease-in-out infinite;
+}
+
+/* Time-Loop Portal gentle ring rotation */
+@keyframes slowOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-orbit {
+  animation: slowOrbit 14s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-vinyl,
   .eq-bar,
-  .dust-mote {
+  .dust-mote,
+  .envelope-float,
+  .animate-slow-orbit,
+  .window-sunlight-rays,
+  .film-kenburns-zoom-in,
+  .film-kenburns-zoom-out,
+  .film-kenburns-pan-right,
+  .film-kenburns-pan-left {
     animation: none !important;
   }
 }
