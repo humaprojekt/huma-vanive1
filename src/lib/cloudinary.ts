@@ -93,3 +93,13 @@ export const cldDinner = (path: string, width = 1200) =>
 
 export const cldVideo = (path: string, width = 960) =>
   cloudinaryVideo(path.startsWith('videos/') ? path : `videos/${path}`, { width });
+
+export const cldAudio = (path: string) => {
+  const cleaned = path
+    .replace(/^\/+/, '')
+    .replace(/^media\//, '')
+    .replace(/^vanive1\//, '')
+    .replace(/^audio\//, '')
+    .replace(/\.(mp3|m4a|wav|ogg)$/i, '');
+  return `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload/${CLOUDINARY_FOLDER}/audio/${cleaned}.mp3`;
+};

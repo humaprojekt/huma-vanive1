@@ -9,6 +9,7 @@ interface VinylLyricsSectionProps {
   soundEnabled: boolean;
   onEnableSound: () => void;
   onSelectPolaroid: (item: PolaroidItem) => void;
+  onPlayingChange?: (playing: boolean) => void;
 }
 
 function formatTime(sec: number): string {
@@ -22,30 +23,71 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
   soundEnabled,
   onEnableSound,
   onSelectPolaroid,
+  onPlayingChange,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(14); // Starts on the signature highlighted lyric line
+  const [currentTime, setCurrentTime] = useState(SONG_DATA.startTimeSec);
   const [duration, setDuration] = useState(SONG_DATA.durationSec);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const hasInitializedStartRef = useRef(false);
+  const fadeTimerRef = useRef<number | null>(null);
+
+  // Notify parent (so site-wide ambient BGM smoothly ducks/pauses while Vinyl plays)
+  useEffect(() => {
+    onPlayingChange?.(isPlaying);
+  }, [isPlaying, onPlayingChange]);
+
+  // If global sound toggle in TopBar is muted while Vinyl is playing, pause Vinyl cleanly
+  useEffect(() => {
+    if (!soundEnabled && isPlaying) {
+      setIsPlaying(false);
+    }
+  }, [soundEnabled, isPlaying]);
 
   // Determine current active lyric line index
   const activeIdx = SONG_DATA.lyrics.reduce((acc, line, idx) => {
     return currentTime >= line.time ? idx : acc;
   }, 0);
 
-  // Handle real HTML5 audio OR warm demo timer + Web Audio Rhodes pad
+  // Handle real HTML5 audio (with smooth vinyl needle-drop fade-in at startTimeSec) OR warm demo mode
   useEffect(() => {
+    if (fadeTimerRef.current !== null) {
+      window.clearInterval(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+
     if (SONG_DATA.audioUrl && audioRef.current) {
       const audio = audioRef.current;
-      if (isPlaying) {
+      if (isPlaying && soundEnabled) {
+        if (!hasInitializedStartRef.current && SONG_DATA.startTimeSec > 0) {
+          hasInitializedStartRef.current = true;
+          audio.currentTime = SONG_DATA.startTimeSec;
+        }
+        audio.volume = 0;
         audio.play().catch(() => setIsPlaying(false));
+        const target = 0.85;
+        let step = 0;
+        const steps = 16;
+        fadeTimerRef.current = window.setInterval(() => {
+          step += 1;
+          audio.volume = Math.min(target, (step / steps) * target);
+          if (step >= steps && fadeTimerRef.current !== null) {
+            window.clearInterval(fadeTimerRef.current);
+            fadeTimerRef.current = null;
+          }
+        }, 45);
       } else {
         audio.pause();
       }
-      return;
+      return () => {
+        if (fadeTimerRef.current !== null) {
+          window.clearInterval(fadeTimerRef.current);
+          fadeTimerRef.current = null;
+        }
+      };
     }
 
-    // Demo playback loop (smoothly advances lyrics even before a real MP3 is added)
+    // Demo playback loop (smoothly advances lyrics from startTimeSec before real MP3 is added)
     if (!isPlaying) {
       soundEngine.stopDemoAmbience();
       return;
@@ -58,7 +100,7 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
     }
 
     const timer = window.setInterval(() => {
-      setCurrentTime((prev) => (prev + 0.25 >= duration ? 0 : prev + 0.25));
+      setCurrentTime((prev) => (prev + 0.25 >= duration ? SONG_DATA.startTimeSec : prev + 0.25));
     }, 250);
 
     return () => {
@@ -102,14 +144,25 @@ export const VinylLyricsSection: React.FC<VinylLyricsSectionProps> = ({
       id="section-bridging-2"
       className="relative min-h-[110vh] w-full py-24 px-4 sm:px-8 flex flex-col items-center justify-center overflow-hidden"
     >
-      {/* Hidden native audio element ready for future real MP3 drop-in */}
+      {/* Native HTML5 audio element for Vinyl Song */}
       {SONG_DATA.audioUrl && (
         <audio
           ref={audioRef}
           src={SONG_DATA.audioUrl}
-          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || SONG_DATA.durationSec)}
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            setDuration(e.currentTarget.duration || SONG_DATA.durationSec);
+            if (!hasInitializedStartRef.current && SONG_DATA.startTimeSec > 0) {
+              e.currentTarget.currentTime = SONG_DATA.startTimeSec;
+              hasInitializedStartRef.current = true;
+            }
+          }}
           onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-          onEnded={() => setIsPlaying(false)}
+          onEnded={() => {
+            setIsPlaying(false);
+            hasInitializedStartRef.current = false;
+            setCurrentTime(SONG_DATA.startTimeSec);
+          }}
         />
       )}
 

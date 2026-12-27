@@ -12,6 +12,7 @@ import {
   type PolaroidItem,
 } from '../data/scrapbook';
 import { KEEPSAKE_DATA } from '../data/keepsake';
+import { AMBIENT_BGM } from '../data/song';
 import type { MemoryPin } from '../data/memoryMap';
 import { createUnifiedSmoothScroll } from '../lib/smoothScroll';
 import { soundEngine } from '../lib/soundEngine';
@@ -84,6 +85,10 @@ export const ScrapbookExperience: React.FC = () => {
   const [isLooping, setIsLooping] = useState(false);
 
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [vinylPlaying, setVinylPlaying] = useState(false);
+  const bgmAudioRef = useRef<HTMLAudioElement | null>(null);
+  const bgmFadeTimerRef = useRef<number | null>(null);
+  const bgmStartedOnceRef = useRef(false);
   const [sectionLabel, setSectionLabel] = useState(CHAPTER_LABELS[0]);
   const [activeChapter, setActiveChapter] = useState(0);
   const [spineVisible, setSpineVisible] = useState(false);
@@ -112,6 +117,14 @@ export const ScrapbookExperience: React.FC = () => {
     if (boxOpened) return;
     setSoundEnabled(true);
     soundEngine.setEnabled(true);
+    if (bgmAudioRef.current && bgmAudioRef.current.paused) {
+      if (!bgmStartedOnceRef.current && AMBIENT_BGM.startTimeSec > 0) {
+        bgmAudioRef.current.currentTime = AMBIENT_BGM.startTimeSec;
+        bgmStartedOnceRef.current = true;
+      }
+      bgmAudioRef.current.volume = 0;
+      bgmAudioRef.current.play().catch(() => {});
+    }
     soundEngine.playBrassLatch();
     window.setTimeout(() => {
       soundEngine.playWoodLidOpen();
@@ -227,6 +240,59 @@ export const ScrapbookExperience: React.FC = () => {
       }, 900);
     }, 1250);
   }, []);
+
+  // Smooth site-wide ambient BGM (romantic & upbeat) with auto-duck/pause whenever Vinyl plays
+  useEffect(() => {
+    const audio = bgmAudioRef.current;
+    if (!audio) return;
+
+    if (bgmFadeTimerRef.current !== null) {
+      window.clearInterval(bgmFadeTimerRef.current);
+      bgmFadeTimerRef.current = null;
+    }
+
+    const shouldPlayBgm = soundEnabled && boxOpened && !vinylPlaying;
+    const targetVol = shouldPlayBgm ? AMBIENT_BGM.volume : 0;
+
+    if (shouldPlayBgm && audio.paused) {
+      if (!bgmStartedOnceRef.current && AMBIENT_BGM.startTimeSec > 0) {
+        audio.currentTime = AMBIENT_BGM.startTimeSec;
+        bgmStartedOnceRef.current = true;
+      }
+      audio.volume = 0;
+      audio.play().catch(() => {});
+    }
+
+    const stepMs = 40;
+    const durationMs = shouldPlayBgm ? 900 : 480;
+    const steps = Math.max(1, Math.round(durationMs / stepMs));
+    const startVol = audio.volume;
+    let currentStep = 0;
+
+    bgmFadeTimerRef.current = window.setInterval(() => {
+      currentStep += 1;
+      const ratio = Math.min(1, currentStep / steps);
+      const nextVol = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * ratio));
+      audio.volume = nextVol;
+
+      if (ratio >= 1) {
+        if (bgmFadeTimerRef.current !== null) {
+          window.clearInterval(bgmFadeTimerRef.current);
+          bgmFadeTimerRef.current = null;
+        }
+        if (!shouldPlayBgm) {
+          audio.pause();
+        }
+      }
+    }, stepMs);
+
+    return () => {
+      if (bgmFadeTimerRef.current !== null) {
+        window.clearInterval(bgmFadeTimerRef.current);
+        bgmFadeTimerRef.current = null;
+      }
+    };
+  }, [soundEnabled, boxOpened, vinylPlaying]);
 
   // Initialize unified Lenis + GSAP ticker once
   useEffect(() => {
@@ -501,6 +567,9 @@ export const ScrapbookExperience: React.FC = () => {
 
       {/* Desktop 5-Act Experience */}
       <div className="hidden lg:block">
+        {/* Site-wide Romantic Upbeat Background Music (auto-pauses cleanly while Vinyl plays) */}
+        <audio ref={bgmAudioRef} src={AMBIENT_BGM.audioUrl} loop preload="auto" />
+
         {/* Fixed Editorial Floating TopBar */}
         <TopBar
           sectionLabel={sectionLabel}
@@ -693,6 +762,7 @@ export const ScrapbookExperience: React.FC = () => {
           soundEnabled={soundEnabled}
           onEnableSound={handleEnableSound}
           onSelectPolaroid={handleSelectPolaroid}
+          onPlayingChange={setVinylPlaying}
         />
 
         {/* ===================================================================

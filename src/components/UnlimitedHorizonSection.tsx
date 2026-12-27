@@ -42,9 +42,6 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
   const meadowLayerRef = useRef<HTMLDivElement | null>(null);
   const flapRef = useRef<HTMLDivElement | null>(null);
   const letterSheetRef = useRef<HTMLDivElement | null>(null);
-  const loopSentinelRef = useRef<HTMLDivElement | null>(null);
-  const autoLoopArmRef = useRef<boolean>(false);
-  const autoLoopArmedAtRef = useRef<number>(0);
 
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
   const [letterModalOpen, setLetterModalOpen] = useState(false);
@@ -52,11 +49,6 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
   const [psRevealed, setPsRevealed] = useState(false);
   const [dateConfirmed, setDateConfirmed] = useState(false);
   const modalScrollRef = useRef<HTMLDivElement | null>(null);
-
-  const isLoopingRef = useRef(isLooping);
-  const letterModalOpenRef = useRef(letterModalOpen);
-  isLoopingRef.current = isLooping;
-  letterModalOpenRef.current = letterModalOpen;
 
   const { horizon, feelingLetter, dinnerInvitation, timeLoop } = KEEPSAKE_DATA;
 
@@ -79,12 +71,11 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
     }
   }, [isLooping]);
 
-  // ScrollTrigger: Crossfade Meadow (Ref 6) -> Endless Ocean Horizon (Ref 7) + Auto-Loop Sentinel
+  // ScrollTrigger: Crossfade Meadow -> Endless Ocean Horizon (Manual button-only Time-Loop)
   useEffect(() => {
     const section = sectionRef.current;
     const ocean = oceanLayerRef.current;
     const meadow = meadowLayerRef.current;
-    const sentinel = loopSentinelRef.current;
     if (!section || !ocean || !meadow) return;
 
     const ctx = gsap.context(() => {
@@ -136,39 +127,13 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
       ScrollTrigger.create({
         trigger: '#time-loop-block',
         start: 'top 60%',
-        onEnter: () => {
-          onEnterSection('TIME LOOP · UNLIMITED JOURNEY');
-          autoLoopArmRef.current = true;
-          autoLoopArmedAtRef.current = Date.now();
-        },
+        onEnter: () => onEnterSection('TIME LOOP · UNLIMITED JOURNEY'),
         onEnterBack: () => onEnterSection('TIME LOOP · UNLIMITED JOURNEY'),
-        onLeaveBack: () => {
-          autoLoopArmRef.current = false;
-        },
       });
-
-      if (sentinel) {
-        ScrollTrigger.create({
-          trigger: sentinel,
-          start: 'bottom bottom',
-          onEnter: () => {
-            const dwelledLongEnough = Date.now() - autoLoopArmedAtRef.current >= 1400;
-            if (
-              autoLoopArmRef.current &&
-              dwelledLongEnough &&
-              !isLoopingRef.current &&
-              !letterModalOpenRef.current
-            ) {
-              autoLoopArmRef.current = false;
-              onTriggerTimeLoop();
-            }
-          },
-        });
-      }
     }, section);
 
     return () => ctx.revert();
-  }, [onEnterSection, onTriggerTimeLoop]);
+  }, [onEnterSection]);
 
   const handleOpenFeelingLetter = () => {
     soundEngine.playWaxSealBreak();
@@ -457,36 +422,42 @@ export const UnlimitedHorizonSection: React.FC<UnlimitedHorizonSectionProps> = (
       </div>
 
       {/* =====================================================================
-          ACT 4: SERENE OCEAN HORIZON & SEAMLESS TIME-LOOP PORTAL
+          ACT 4: HANDMADE COTTON PAPER CLOSING CARD OVER OCEAN HORIZON
+          (Manual button-only Time-Loop, zero unexpected auto-jump on scroll)
           ===================================================================== */}
       <div
         id="time-loop-block"
-        className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-8 pt-24 pb-20"
+        className="relative z-10 min-h-[90vh] w-full flex flex-col items-center justify-center px-8 py-24"
       >
-        <div className="text-center max-w-[640px] mx-auto">
-          <p className="font-mono text-[10px] tracking-[0.26em] text-white/85 uppercase">
-            {timeLoop.eyebrow}
-          </p>
-          <p className="font-display italic text-[28px] xl:text-[32px] leading-[1.35] text-white mt-4 drop-shadow-[0_2px_18px_rgba(12,24,36,0.45)]">
-            {timeLoop.quote}
-          </p>
+        <div className="relative w-full max-w-[660px] mx-auto paper-cotton rounded-[4px] border border-[#D8CEBA] p-3.5 shadow-[0_24px_60px_rgba(12,20,28,0.38)]">
+          {/* Subtle top masking tape pinning the closing keepsake card */}
+          <div className="washi-tape absolute -top-3 left-1/2 -translate-x-1/2 w-[88px] h-[20px] -rotate-[2deg] pointer-events-none" />
 
-          <div className="mt-9 flex flex-col items-center">
-            <button
-              type="button"
-              onClick={onTriggerTimeLoop}
-              disabled={isLooping}
-              className="group inline-flex items-center gap-3 px-8 py-4 rounded-[4px] paper-cotton text-[#1C1B19] font-mono text-[11px] font-semibold tracking-[0.18em] shadow-[0_18px_42px_rgba(8,18,28,0.35)] hover:bg-[#1C1B19] hover:text-[#FAF8F2] transition-all duration-300 cursor-pointer disabled:opacity-60"
-            >
-              <RotateCcw className="w-4 h-4 transition-transform duration-500 group-hover:-rotate-180" />
-              <span>{timeLoop.buttonLabel}</span>
-            </button>
+          {/* Refined archival inner frame */}
+          <div className="border border-[#CFC5B2] rounded-[2px] px-10 py-12 text-center">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#9E4936] uppercase">
+              {timeLoop.eyebrow}
+            </p>
+            <p className="font-display italic text-[28px] xl:text-[32px] leading-[1.38] text-[#1C1B19] mt-4">
+              {timeLoop.quote}
+            </p>
+
+            <div className="w-12 h-[1px] bg-[#CFC5B2] mx-auto my-7" />
+
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={onTriggerTimeLoop}
+                disabled={isLooping}
+                className="group inline-flex items-center gap-3 px-8 py-4 rounded-[4px] bg-[#1C1B19] text-[#FAF6EC] font-mono text-[11px] font-semibold tracking-[0.18em] shadow-[0_12px_28px_rgba(24,20,16,0.22)] hover:bg-[#9E4936] transition-all duration-300 cursor-pointer disabled:opacity-60"
+              >
+                <RotateCcw className="w-4 h-4 transition-transform duration-500 group-hover:-rotate-180" />
+                <span>{timeLoop.buttonLabel}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Generous Ocean Horizon Runway before Auto-Loop triggers (gives plenty of time to read) */}
-      <div ref={loopSentinelRef} className="relative z-10 w-full h-[85vh]" aria-hidden="true" />
 
       {/* =====================================================================
           2-SHEET ENVELOPE MODAL:
